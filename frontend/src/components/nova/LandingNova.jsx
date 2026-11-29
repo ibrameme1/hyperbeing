@@ -13,7 +13,7 @@ import { NOVA_LINES } from '../../pages/landingData';
 // The visitor can mute the lines (kept for the session); Nova stays.
 
 const MOODS = {
-  hero: 'wave', marquee: 'wow', wall: 'idle', studio: 'think', work: 'happy', range: 'idle',
+  hero: 'wave', marquee: 'wow', wall: 'idle', ramble: 'happy', studio: 'think', work: 'happy', range: 'idle',
   compare: 'wow', numbers: 'happy', features: 'idle', pricing: 'idle', faq: 'think', cta: 'happy',
 };
 const SHOW_MS = 5200;

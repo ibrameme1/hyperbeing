@@ -4,7 +4,7 @@ import { useAuth } from '../contexts/AuthContext';
 import LandingNova from '../components/nova/LandingNova';
 import usePlanCheckout, { PLAN_RANK, formatPlanDate } from '../hooks/usePlanCheckout';
 import {
-  thumb, full, SLIDE_ALT, ALL, WALL, CASE, RANGE, STUDIO_SLIDES,
+  thumb, full, SLIDE_ALT, ALL, WALL, CASE, RANGE, STUDIO_SLIDES, RAMBLE,
   PLANS, ULTRA_TIERS, ULTRA_FEATURES, FAQ, CREDITS_PER_DECK, FREE_CREDITS,
 } from './landingData';
 import './landing.css';
@@ -53,6 +53,65 @@ function scrollToSection(id) {
 }
 const annualPrice = (monthly, discount) => Math.round(monthly * (1 - discount));
 const pad = (n) => String(n).padStart(2, '0');
+
+// The "just talk" demo: a mic card where a rambling brief streams in word by
+// word, files drop in, the button is pressed and three real slides fly out.
+// All words, chips and slides are in the server-rendered HTML (crawlers and
+// no-JS visitors see the finished state); the effect only adds .run and
+// replays the timeline while the card is on screen.
+function RambleDemo() {
+  const ref = useRef(null);
+  const words = RAMBLE.text.split(' ');
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ws = [...el.querySelectorAll('.rb-text .w')];
+    const chips = [...el.querySelectorAll('.rb-file')];
+    const time = el.querySelector('.rb-time');
+    const TALK = 9000; const BOOM = 9900; const END = 16000;
+    let raf = 0; let running = false; let t0 = 0;
+    const render = (t) => {
+      const talk = Math.min(1, t / TALK);
+      const n = Math.round(talk * ws.length);
+      ws.forEach((w, i) => { w.classList.toggle('on', i < n); w.classList.toggle('tail', t < TALK && i >= n - 3 && i < n); });
+      chips.forEach((c, i) => c.classList.toggle('on', talk >= RAMBLE.files[i][1]));
+      el.dataset.phase = t < TALK ? 'talk' : t < BOOM ? 'go' : 'boom';
+      const secs = Math.round(talk * 34); time.textContent = '0:' + pad(secs);
+    };
+    const loop = (now) => { if (!running) return; render((now - t0) % END); raf = requestAnimationFrame(loop); };
+    el.classList.add('run');
+    render(0);
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !running) { running = true; t0 = performance.now(); raf = requestAnimationFrame(loop); }
+      else if (!en.isIntersecting) { running = false; cancelAnimationFrame(raf); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+    return () => { io.disconnect(); running = false; cancelAnimationFrame(raf); el.classList.remove('run'); };
+  }, []);
+  return (
+    <div className="rb-demo rv" ref={ref} data-phase="boom">
+      <div className="rb-card">
+        <div className="rb-top">
+          <span className="rb-mic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+          </span>
+          <span className="rb-wave" aria-hidden="true">{Array.from({ length: 40 }, (_, i) => <i key={i} style={{ '--i': i }} />)}</span>
+          <span className="rb-live">Listening</span>
+          <span className="rb-time" aria-hidden="true">0:34</span>
+        </div>
+        <p className="rb-text">{words.map((w, i) => <span key={i} className="w">{w} </span>)}</p>
+        <div className="rb-files">
+          {RAMBLE.files.map(([f]) => <span key={f} className="rb-file"><i aria-hidden="true" />{f}</span>)}
+        </div>
+        <div className="rb-go"><span className="btn btn-primary">Make it <span className="arr">→</span></span></div>
+      </div>
+      <div className="rb-out">
+        <span className="rb-boom" aria-hidden="true">Boom.</span>
+        {RAMBLE.slides.map((id, i) => <img key={id} src={thumb(id)} alt={SLIDE_ALT[id]} loading="lazy" decoding="async" width="640" height="357" style={{ '--i': i }} />)}
+      </div>
+    </div>
+  );
+}
 
 export default function Homepage() {
   const { user } = useAuth();
@@ -446,27 +505,23 @@ export default function Homepage() {
         <section className="hero" data-nova="hero">
           <div className="lightfield" aria-hidden="true" />
           <canvas className="beams" aria-hidden="true" />
-          <div className="hstats l" aria-hidden="true">
-            <div><b>2:47</b><span>Brief to finished deck</span></div>
-            <div><b>6×</b><span>Slides built in parallel</span></div>
-          </div>
-          <div className="hstats r" aria-hidden="true">
-            <div><b>0</b><span>Templates used</span></div>
-            <div><b>.pptx</b><span>PowerPoint &amp; PDF export</span></div>
-          </div>
           <div className="wrap hero-in">
             <div className="nova-slot" data-nova-slot aria-hidden="true" />
-            <span className="pill"><i />AI presentation studio</span>
-            <h1>Presentations that make people go <em className="how">how?</em></h1>
-            <p className="lede">
-              <span className="d-only">Give Nova your brief. Every slide comes back art-directed, with a real argument, an agency finish and text you can still edit. No templates.</span>
-              <span className="m-only">Your brief in. A designed, editable deck out.</span>
-            </p>
-            <div className="ctas">
-              <Link className="btn btn-primary" to={startHref}>{user ? 'Open dashboard' : 'Generate your first deck'} <span className="arr">→</span></Link>
-              <a className="btn btn-ghost" href="#work">See what it makes</a>
+            {/* The copy sits on its own soft shadow (.hero-copy::before) so the
+                light field can stay bright at the edges without fighting the text. */}
+            <div className="hero-copy">
+              <span className="pill"><i />AI presentation studio</span>
+              <h1>Presentations that make people go <em className="how">how?</em></h1>
+              <p className="lede">
+                <span className="d-only">Tell Nova what you need, however messy it comes out. Type it, paste it or just say it. You get a deck that looks made for your industry and your brand. No templates, ever.</span>
+                <span className="m-only">Say what you need. Get a deck that looks like your brand.</span>
+              </p>
+              <div className="ctas">
+                <Link className="btn btn-primary" to={startHref}>{user ? 'Open dashboard' : 'Generate your first deck'} <span className="arr">→</span></Link>
+                <a className="btn btn-ghost" href="#work">See what it makes</a>
+              </div>
+              <p className="note"><b>{FREE_CREDITS} free credits</b> on sign-up · no card required</p>
             </div>
-            <p className="note"><b>{FREE_CREDITS} free credits</b> on sign-up · no card required</p>
             <div className="glass-row fan">
               <div className="gp l" style={{ '--d': 0 }}><span className="lab">Nova studio</span><button type="button" className="frame" data-full="s23" aria-label="Open slide: HyperBeing studio"><img src={thumb('s23')} alt={SLIDE_ALT.s23} width="640" height="357" /></button></div>
               <div className="gp c" style={{ '--d': 1 }}><span className="lab">Art direction</span><button type="button" className="frame" data-full="s06" aria-label="Open slide: Launched at 30,000 feet"><img src={full('s06')} alt={SLIDE_ALT.s06} width="1600" height="893" fetchpriority="high" /></button></div>
@@ -524,6 +579,24 @@ export default function Homepage() {
           </div>
         </section>
 
+        {/* RAMBLE */}
+        <section className="sec ramble" id="ramble" aria-labelledby="rb-h" data-nova="ramble">
+          <div className="wrap rb">
+            <div className="copy rv">
+              <span className="eyebrow">Ramble mode</span>
+              <h2 id="rb-h">Don't write a brief. <em>Just talk.</em></h2>
+              <p className="lede">Hit the mic and say it the way you'd tell a friend: half-formed ideas, the numbers you remember, the vibe you're after. Your words land on the page while you're still talking. Drop in whatever files you have, hit go, and watch it turn into slides.</p>
+              <ol className="rb-steps">
+                <li><b>01</b><span><strong>Open the mic.</strong> Words stream in as you speak.</span></li>
+                <li><b>02</b><span><strong>Drop your files.</strong> Old decks, PDFs, spreadsheets, logos.</span></li>
+                <li><b>03</b><span><strong>Boom.</strong> A designed deck, built from your ramble.</span></li>
+              </ol>
+              <p className="rb-priv">Speech is turned into text on your own device with open-source Whisper. Your audio never leaves it.</p>
+            </div>
+            <RambleDemo />
+          </div>
+        </section>
+
         {/* STUDIO */}
         <section className="studio" id="studio" aria-labelledby="st-h" data-nova="studio">
           <div className="stick">
@@ -532,7 +605,7 @@ export default function Homepage() {
                 <span className="eyebrow">Watch it work</span>
                 <h2 id="st-h" style={{ marginTop: 20, fontSize: 'clamp(32px,4.4vw,60px)' }}>From messy brief to <em>board-ready</em>.</h2>
                 <ol className="steps" id="steps">
-                  <li className="on"><b>01 · Brief</b><span>Paste the whole messy thing: notes, numbers, PDFs, the angle you want.</span></li>
+                  <li className="on"><b>01 · Brief</b><span>Paste the whole messy thing, or just say it out loud: notes, numbers, PDFs, the angle you want.</span></li>
                   <li><b>02 · Plan</b><span>Nova reads all of it, then proposes a slide map built around your argument.</span></li>
                   <li><b>03 · Compose</b><span>Every slide is art-directed on its own, in parallel, with editable text and charts.</span></li>
                   <li><b>04 · Export</b><span>Download as PowerPoint, PDF or PNG.</span></li>
@@ -721,7 +794,7 @@ export default function Homepage() {
                 {priceBlock(ultra.price, ultra.annualDiscount)}
                 {/* Same credit slider as the pricing page, restyled for the dark stage. */}
                 <div className="ultra-slide">
-                  <div className="row">
+                  <div className="ucount">
                     <label htmlFor="ultra-credits" className="lbl">Credits per month</label>
                     <b>{fmt(ultra.credits)}</b>
                   </div>

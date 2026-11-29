@@ -102,9 +102,9 @@
 .lp .hero{position:relative;margin-top:-68px;padding-top:68px;overflow:hidden;isolation:isolate;text-align:center;background:var(--ink)}
 .lp .lightfield{position:absolute;inset:0;z-index:-4;pointer-events:none}
 .lp .lightfield::before{content:"";position:absolute;inset:0;
-  background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(76,184,240,.55) 3px 4px,transparent 4px 7px,rgba(169,221,247,.25) 7px 8px,transparent 8px 12px);
-  -webkit-mask-image:radial-gradient(60% 90% at 50% 100%,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%);
-  mask-image:radial-gradient(60% 90% at 50% 100%,#000 0%,rgba(0,0,0,.6) 45%,transparent 85%);
+  background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(76,184,240,.4) 3px 4px,transparent 4px 7px,rgba(169,221,247,.16) 7px 8px,transparent 8px 12px);
+  -webkit-mask-image:radial-gradient(60% 62% at 50% 100%,#000 0%,rgba(0,0,0,.5) 45%,transparent 85%);
+  mask-image:radial-gradient(60% 62% at 50% 100%,#000 0%,rgba(0,0,0,.5) 45%,transparent 85%);
   filter:blur(1.2px)}
 .lp .lightfield::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:80%;filter:blur(40px);
   background:
@@ -120,19 +120,17 @@
 .lp .hero .pill i{width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
 .lp .hero h1{margin-top:26px;font-size:clamp(46px,8vw,124px);line-height:.98;letter-spacing:-.035em;max-width:13ch;text-shadow:0 2px 40px rgba(2,7,10,.35)}
 .lp .hero h1 .how{font-style:italic;color:#fff;-webkit-text-fill-color:#fff;background:none;animation:none;padding-right:.04em}
-.lp .hero .lede{margin:26px auto 0;font:400 clamp(14px,1.2vw,16px)/1.7 var(--mono);color:rgba(241,246,249,.82);max-width:52ch}
+/* The copy block carries a soft midnight shadow so the beams stay bright at
+   the edges but never run straight through the words and buttons. */
+.lp .hero-copy{position:relative;display:grid;justify-items:center;isolation:isolate}
+.lp .hero-copy::before{content:"";position:absolute;z-index:-1;inset:-6% -16% -14%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(2,7,10,.78) 0%,rgba(2,7,10,.62) 45%,rgba(2,7,10,.28) 75%,rgba(2,7,10,0) 100%)}
+.lp .hero .lede{margin:26px auto 0;font:400 clamp(16px,1.35vw,19px)/1.6 var(--body);color:rgba(241,246,249,.94);max-width:50ch;text-wrap:pretty;text-shadow:0 1px 14px rgba(2,7,10,.9),0 0 2px rgba(2,7,10,.6)}
 .lp .hero .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:34px}
-.lp .hero .btn-ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
-.lp .hero .note{margin-top:16px;font:400 12px/1.6 var(--mono);color:rgba(241,246,249,.6)}
+.lp .hero .btn-ghost{background:rgba(2,7,10,.62);border-color:rgba(255,255,255,.3);color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.lp .hero .btn-ghost:hover{background:rgba(2,7,10,.8);border-color:rgba(255,255,255,.5)}
+.lp .hero .note{margin-top:16px;padding:6px 12px;border-radius:999px;font:400 12px/1.4 var(--mono);color:rgba(241,246,249,.82);background:rgba(2,7,10,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .lp .hero .note b{color:#fff;font-weight:500}
-.lp .hstats{position:absolute;z-index:2;top:44%;display:grid;gap:28px;text-align:left}
-.lp .hstats.l{left:var(--gut)}
-.lp .hstats.r{right:var(--gut-r);text-align:right}
-.lp .hstats b{display:block;font:400 clamp(30px,3vw,44px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.lp .hstats span{display:block;margin-top:6px;font:400 12px/1.4 var(--mono);color:rgba(241,246,249,.65)}
-@media (max-width:1180px){
-  .lp .hstats{display:none}
-}
 .lp .glass-row{position:relative;margin-top:clamp(48px,7vw,88px);width:min(1320px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:clamp(14px,2vw,28px);align-items:end;transform:translateY(calc(18% - var(--hp,0)*14%));margin-bottom:-2px}
 .lp .gp{display:grid;gap:12px;text-align:left;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
 .lp .gp .lab{font:400 12px/1 var(--mono);color:rgba(241,246,249,.85);display:flex;align-items:center;gap:8px;padding-left:6px}
@@ -153,7 +151,7 @@
 @media (max-width:760px){
   .lp .hero-in{padding-top:48px}
   .lp .hero h1{font-size:clamp(42px,12vw,64px)}
-  .lp .hero .lede{font-size:13.5px}
+  .lp .hero .lede{font-size:15px}
   .lp .hero .ctas{width:100%}
   .lp .hero .ctas .btn{flex:1 1 100%}
   .lp .glass-row{width:150vw;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) minmax(0,.8fr);gap:10px;margin-top:44px}
@@ -169,11 +167,11 @@
 .lp .marquee{padding-block:clamp(56px,8vw,96px) 0;overflow:hidden}
 .lp .marquee .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px}
 .lp .rows{display:grid;gap:14px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.lp .row{display:flex;gap:14px;width:max-content;animation:lp-scroll var(--dur,80s) linear infinite}
-.lp .row.rev{animation-direction:reverse}
+.lp .rows>.row{display:flex;gap:14px;width:max-content;animation:lp-scroll var(--dur,80s) linear infinite}
+.lp .rows>.row.rev{animation-direction:reverse}
 .lp .row button{flex:none;width:clamp(200px,26vw,360px);aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:0;padding:0;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .4s,box-shadow .4s}
 @media (hover:hover){
-  .lp .rows:hover .row{animation-play-state:paused}
+  .lp .rows:hover>.row{animation-play-state:paused}
   .lp .row button:hover{transform:scale(1.04);box-shadow:0 0 0 1px rgba(255,255,255,.35),0 20px 50px -10px var(--glow)}
 }
 .lp .row img{width:100%;height:100%;object-fit:cover}
@@ -498,9 +496,9 @@
 
 /* ---------- Ultra credit slider (same control as /pricing, dark stage) ---------- */
 .lp .ultra-slide{display:grid;gap:10px}
-.lp .ultra-slide .row{display:flex;justify-content:space-between;align-items:baseline}
+.lp .ultra-slide .ucount{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-width:0}
 .lp .ultra-slide .lbl{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-.lp .ultra-slide .row b{font:600 18px/1 var(--body);color:var(--fg);font-variant-numeric:tabular-nums}
+.lp .ultra-slide .ucount b{font:600 18px/1 var(--body);color:var(--fg);font-variant-numeric:tabular-nums}
 .lp .ultra-slide input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;outline:none;cursor:pointer;margin:6px 0;
   background:linear-gradient(90deg,var(--blue) 0,var(--blue-hi) var(--fill,0%),rgba(190,225,245,.14) var(--fill,0%))}
 .lp .ultra-slide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--blue);box-shadow:0 0 0 5px rgba(2,151,222,.18),0 0 18px var(--glow);cursor:pointer}
@@ -580,3 +578,62 @@
 .lp .lp-modal-card h3{font:400 28px/1.1 var(--display);margin:0}
 .lp .lp-modal-card p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
 .lp .lp-modal-card b{color:var(--fg);font-weight:600;text-transform:capitalize}
+
+/* ---------- Ramble mode: talk instead of typing ---------- */
+.lp .rb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.lp .rb .copy{display:grid;gap:22px;align-content:start}
+.lp .rb .copy h2{font-size:clamp(34px,4.6vw,64px)}
+.lp .rb-steps{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+.lp .rb-steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:baseline;color:var(--muted);font-size:15px}
+.lp .rb-steps b{font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--blue-hi)}
+.lp .rb-steps strong{color:var(--fg);font-weight:600}
+.lp .rb-priv{margin:0;font:400 12px/1.6 var(--mono);color:var(--dim);max-width:46ch}
+.lp .rb-demo{position:relative;padding-bottom:clamp(110px,13vw,170px)}
+.lp .rb-card{position:relative;z-index:1;border-radius:22px;padding:clamp(18px,2vw,26px);background:linear-gradient(180deg,rgba(76,184,240,.06),rgba(76,184,240,0) 40%),var(--panel);border:1px solid var(--line-2);box-shadow:0 40px 100px -40px var(--glow);display:grid;gap:18px}
+.lp .rb-top{display:flex;align-items:center;gap:14px}
+.lp .rb-mic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--fg);color:var(--ink);box-shadow:0 0 0 0 rgba(252,115,77,.5)}
+.lp .rb-mic svg{width:20px;height:20px}
+.lp .rb-wave{flex:1;min-width:0;height:28px;display:flex;align-items:center;gap:3px;overflow:hidden}
+.lp .rb-wave i{flex:1;max-width:4px;height:30%;border-radius:2px;background:var(--blue-hi);opacity:.85}
+.lp .rb-live{font:500 10px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--orange-soft);display:inline-flex;align-items:center;gap:7px}
+.lp .rb-live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--orange);box-shadow:0 0 10px var(--ember)}
+.lp .rb-time{font:500 12px/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.lp .rb-text{margin:0;font:400 clamp(15px,1.3vw,17px)/1.65 var(--body);color:var(--fg);min-height:7.5em}
+.lp .rb-text .w{transition:opacity .3s,color .3s}
+.lp .rb-files{display:flex;flex-wrap:wrap;gap:8px}
+.lp .rb-file{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;font:400 12px/1 var(--mono);color:var(--fg);background:var(--panel-2);border:1px solid var(--line-2);transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.lp .rb-file i{width:8px;height:10px;border-radius:2px;background:var(--blue-hi)}
+.lp .rb-go{display:flex;justify-content:flex-end}
+.lp .rb-go .btn{min-height:44px;padding:0 20px;font-size:14px;pointer-events:none;transition:transform .2s,box-shadow .3s}
+.lp .rb-out{position:absolute;left:4%;right:4%;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.2vw,14px);z-index:2}
+.lp .rb-out img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 24px 50px -18px rgba(0,0,0,.8);transition:opacity .5s,transform .8s cubic-bezier(.2,.9,.25,1.15);transition-delay:calc(var(--i)*.12s)}
+.lp .rb-out img:nth-of-type(1){transform:rotate(-4deg) translateY(6px)}
+.lp .rb-out img:nth-of-type(3){transform:rotate(4deg) translateY(6px)}
+.lp .rb-boom{position:absolute;left:50%;top:-38px;translate:-50% 0;font:italic 400 clamp(22px,2.2vw,30px)/1 var(--display);color:var(--fg);transition:opacity .4s}
+.lp .rb-out::before{content:"";position:absolute;inset:-30% -10% -20%;z-index:-1;background:radial-gradient(closest-side,rgba(252,115,77,.28),rgba(2,151,222,.12) 60%,transparent);pointer-events:none;transition:opacity .6s}
+
+/* the replayed timeline (only once JS has added .run) */
+.lp .rb-demo.run .rb-text .w:not(.on){opacity:0}
+.lp .rb-demo.run .rb-text .w.tail{color:var(--muted)}
+.lp .rb-demo.run .rb-file:not(.on){opacity:0;transform:translateY(10px) scale(.94)}
+.lp .rb-demo.run[data-phase=talk] .rb-wave i{animation:lp-wave .9s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.137s)}
+.lp .rb-demo.run[data-phase=talk] .rb-mic{animation:lp-mic 1.6s ease-out infinite}
+.lp .rb-demo.run:not([data-phase=talk]) .rb-live{opacity:.35}
+.lp .rb-demo.run[data-phase=go] .rb-go .btn{transform:scale(.94);box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.lp .rb-demo.run:not([data-phase=boom]) .rb-out img{opacity:0;transform:translateY(40px) scale(.85);transition-delay:0s;transition-duration:.3s}
+.lp .rb-demo.run:not([data-phase=boom]) .rb-boom,.lp .rb-demo.run:not([data-phase=boom]) .rb-out::before{opacity:0}
+@keyframes lp-wave{0%{height:18%}50%{height:70%}100%{height:38%}}
+@keyframes lp-mic{0%{box-shadow:0 0 0 0 rgba(252,115,77,.55)}100%{box-shadow:0 0 0 14px rgba(252,115,77,0)}}
+@media (max-width:900px){
+  .lp .rb{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .lp .rb .copy .lede,.lp .rb-priv{display:none}
+  .lp .rb-steps li{font-size:14px}
+  .lp .rb-text{min-height:10em;font-size:14.5px}
+  .lp .rb-demo{padding-bottom:96px}
+  .lp .rb-boom{top:-30px}
+}
+@media (prefers-reduced-motion:reduce){
+  .lp .rb-out img,.lp .rb-file,.lp .rb-text .w{transition:none}
+}

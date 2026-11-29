@@ -18,6 +18,7 @@ import { track } from '../utils/track';
 import { capture } from '../utils/posthog';
 import { SkeletonDashboardPage, SkeletonCard } from '../components/Skeleton';
 import FeedbackButton from '../components/FeedbackButton';
+import VoiceInputButton from '../components/VoiceInputButton';
 import {
   fileToAttachment, checkFile, formatBytes, isImageFile, isDocumentFile, uploadAsset, assetMetaLabel, extOf,
   ACCEPT_IMAGES, ACCEPT_DOCUMENTS, ACCEPT_INSPIRATION, MAX_DOCUMENTS, MAX_IMAGES, MAX_TOTAL_DOCUMENT_BYTES,
@@ -475,6 +476,16 @@ export default function Dashboard() {
   const { isDark, toggle: toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [input, setInput] = useState('');
+  // Voice input (Whisper, on-device): the transcript streams into the brief
+  // after whatever was already typed (voiceBaseRef). The box is read-only
+  // while the mic is live so typing can't fight the stream.
+  const [voiceStatus, setVoiceStatus] = useState('idle');
+  const [voiceError, setVoiceError] = useState(null);
+  const [voiceProgress, setVoiceProgress] = useState(0);
+  const voiceBaseRef = useRef('');
+  const inputRef = useRef(input);
+  inputRef.current = input;
+  const voiceBusy = voiceStatus === 'loading' || voiceStatus === 'listening' || voiceStatus === 'finishing';
 
   const queryClient = useQueryClient();
 
@@ -773,8 +784,26 @@ export default function Dashboard() {
   }
 
   function handleKeyDown(e) {
-    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) handleSubmit();
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && !voiceBusy) handleSubmit();
   }
+
+  const onVoiceStart = useCallback(() => {
+    const cur = inputRef.current;
+    voiceBaseRef.current = cur.trim() ? cur.trimEnd() + ' ' : '';
+    capture('voice_input_started');
+  }, []);
+  const onVoiceText = useCallback((text, { final }) => {
+    setInput(voiceBaseRef.current + text);
+    if (final) {
+      // Hand the box back for edits, caret at the end of what was said.
+      requestAnimationFrame(() => {
+        const ta = textareaRef.current; if (!ta) return;
+        ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); ta.scrollTop = ta.scrollHeight;
+      });
+    } else if (textareaRef.current) {
+      textareaRef.current.scrollTop = textareaRef.current.scrollHeight;
+    }
+  }, []);
 
   function toggleWebSearch() {
     setWebSearchEnabled(prev => {
@@ -943,11 +972,13 @@ export default function Dashboard() {
                   ref={textareaRef}
                   value={input}
                   onChange={e => setInput(e.target.value)}
+                  readOnly={voiceBusy}
+                  aria-busy={voiceBusy || undefined}
                   onKeyDown={handleKeyDown}
                   onDragOver={e => e.preventDefault()}
                   onDrop={handleTextareaDrop}
                   onFocus={e => e.target.style.outline = 'none'}
-                  placeholder={PLACEHOLDER_TEXT}
+                  placeholder={voiceBusy ? 'Listening… say it however it comes out.' : PLACEHOLDER_TEXT}
                   aria-label="Presentation brief"
                   rows={4}
                   className="hb-ta w-full resize-none bg-transparent"
@@ -962,6 +993,17 @@ export default function Dashboard() {
               <div style={{ padding: '4px 20px 20px', borderTop: isDark ? '0.5px solid #272C31' : '0.5px solid #e8e8e8' }}>
                 {/* Controls row */}
                 <div className="flex items-center gap-2 py-2 flex-wrap">
+                  {/* Voice: ramble the brief instead of typing it */}
+                  <VoiceInputButton
+                    isDark={isDark}
+                    disabled={analyzing || creatingPresentation}
+                    onStart={onVoiceStart}
+                    onText={onVoiceText}
+                    onStatus={setVoiceStatus}
+                    onError={setVoiceError}
+                    onProgress={setVoiceProgress}
+                  />
+
                   {/* Web search toggle — when on, Nova researches the brief online */}
                   <button
                     type="button"
@@ -1071,7 +1113,7 @@ export default function Dashboard() {
                     <p className="text-xs" style={{ color: isDark ? '#555' : '#aaa' }}>⌘ + Enter</p>
                     <button
                       onClick={handleSubmit}
-                      disabled={analyzing || uploadingFiles || (!input.trim() && allAttachments.length === 0 && readyAssetIds.length === 0)}
+                      disabled={analyzing || uploadingFiles || voiceBusy || (!input.trim() && allAttachments.length === 0 && readyAssetIds.length === 0)}
                       className="py-2 px-5 text-sm font-semibold text-[#02070A] rounded-btn flex items-center gap-2 disabled:opacity-40"
                       style={{ background: '#0297DE', border: 'none', cursor: 'pointer' }}
                     >
@@ -1079,6 +1121,18 @@ export default function Dashboard() {
                     </button>
                   </div>
                 </div>
+
+                {/* Voice caption: what's happening, and that it's private */}
+                {(voiceBusy || voiceError) && (
+                  <p className="text-xs px-1 pb-1" role="status" aria-live="polite" style={{ color: voiceError ? (isDark ? '#FFB49C' : '#B7401F') : (isDark ? '#888' : '#777') }}>
+                    {voiceError
+                      || (voiceStatus === 'loading'
+                        ? `Getting the voice model ready, one time only (${voiceProgress}%). Keep talking, nothing you say is lost.`
+                        : voiceStatus === 'finishing'
+                          ? 'Catching your last words…'
+                          : 'Listening. Ramble away, Nova will make sense of it. Transcribed on your device, audio never leaves it.')}
+                  </p>
+                )}
 
                 {/* Web-search helper caption */}
                 {webSearchEnabled && (
@@ -1091,7 +1145,7 @@ export default function Dashboard() {
                 {/* Mobile-only: full-width Create button */}
                 <button
                   onClick={handleSubmit}
-                  disabled={analyzing || uploadingFiles || (!input.trim() && allAttachments.length === 0 && readyAssetIds.length === 0)}
+                  disabled={analyzing || uploadingFiles || voiceBusy || (!input.trim() && allAttachments.length === 0 && readyAssetIds.length === 0)}
                   className="sm:hidden w-full ios-btn py-3 text-sm justify-center"
                 >
                   <Send size={15} /> Create presentation

@@ -77,6 +77,15 @@ export const STUDIO_SLIDES = [
   ['s25', 'The cold stack'], ['s26', 'The gap'], ['s23', 'The product'],
 ];
 
+// The "just talk" demo: a real-sounding ramble, the files dropped in while
+// talking ([name, share of the ramble spoken when it appears]) and the three
+// slides from the noodle campaign it matches.
+export const RAMBLE = {
+  text: "okay so, um, we're launching a hot gochujang noodle next month. limited flavors, like four countries in one aisle. it's for gen z, they travel and they film everything. I want the launch to happen on a plane, at thirty thousand feet, people losing it over noodles. sales numbers are in the sheet, logo's the red one. make it feel like a campaign pitch, not a report.",
+  files: [['flavor_sales.xlsx', 0.45], ['brand_logo.png', 0.72], ['moodboard.pdf', 0.92]],
+  slides: ['s06', 's32', 's33'],
+};
+
 // Mirrors Pricing.jsx (the checkout page) and backend config/credits.js.
 // 18 credits per slide, so a five-slide deck is 90 credits.
 export const CREDITS_PER_DECK = 90;
@@ -110,6 +119,10 @@ export const FAQ = [
   {
     q: 'What does HyperBeing do?',
     a: 'HyperBeing is an AI presentation maker that builds fully designed decks from a written brief. Nova, its AI art director, reads the entire brief, proposes a slide plan, then composes every slide from scratch: generated imagery plus real, editable text, charts and shapes, instead of filling in a template.',
+  },
+  {
+    q: 'Can I talk instead of typing my brief?',
+    a: "Yes. Tap Talk it out in the brief box and ramble. Your words appear while you're still speaking, and you can attach files as you go. Speech is transcribed on your own device with open-source Whisper, so your audio is never uploaded.",
   },
   {
     q: 'How is it different from Gamma or Canva?',
@@ -158,5 +171,6 @@ export const NOVA_LINES = {
   features: 'Text, charts and shapes stay <b>editable</b> after I am done.',
   pricing: `Start free: <b>${FREE_CREDITS} credits</b> covers your first 3 slides, on me.`,
   faq: 'Anything else? The answers are right here.',
+  ramble: 'No brief? <b>Just talk.</b> I can take a ramble.',
   cta: "Ready? Let's make your <b>first deck</b> together.",
 };
