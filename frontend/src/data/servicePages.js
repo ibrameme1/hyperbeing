@@ -5,7 +5,7 @@ export const SERVICE_PAGES = {
     intro: 'HyperBeing turns a marketing brief into a fully designed deck, so your team spends time on the campaign strategy instead of formatting slides.',
     whatItIs: [
       "A marketing deck from HyperBeing is generated from a written brief rather than a template. You describe the campaign, the brand, the audience, and the goal of the deck, and HyperBeing reads the full brief before building a slide plan.",
-      "Each slide is produced as an art-directed image rather than text dropped into a fixed layout, so the visual style can shift with the brand instead of looking the same as every other deck built on the platform.",
+      "Each slide is composed from scratch (generated imagery plus real, editable text, charts and shapes) rather than text dropped into a fixed layout, so the visual style can shift with the brand instead of looking the same as every other deck built on the platform.",
       "A typical brief includes the campaign objective, target audience, key messaging, any performance data from a past campaign, and the tone of the brand. HyperBeing uses that context to decide how the deck should look, not just what it should say, so a consumer brand deck and a B2B SaaS deck come out visually distinct.",
     ],
     whoItsFor: {
@@ -32,7 +32,7 @@ export const SERVICE_PAGES = {
       'Write or paste your marketing brief: campaign goal, audience, brand context, and any data you want included.',
       'HyperBeing reads the full brief and proposes a slide-by-slide structure.',
       'You review and approve the structure before any visuals are generated.',
-      'Each slide is generated as an art-directed image based on the approved structure.',
+      'Each slide is composed from scratch on the approved structure: generated imagery with editable text, charts and shapes on top.',
       'Export the finished deck as PowerPoint, PDF, or a shareable link.',
     ],
     faq: [
@@ -70,7 +70,7 @@ export const SERVICE_PAGES = {
     intro: 'HyperBeing generates consulting decks from a full engagement brief, keeping the narrative and data intact instead of flattening it into a generic template.',
     whatItIs: [
       "Consulting work usually starts with a long, messy brief: client background, data points, frameworks, and a narrative argument that has to hold together across dozens of slides. HyperBeing reads that entire brief before generating a slide plan, instead of processing it in fragments.",
-      'Each slide is generated as its own art-directed image, so a market-sizing slide, a framework slide, and a recommendation slide can each carry the specific visual treatment they need rather than sharing one static layout.',
+      'Each slide is composed on its own, with generated imagery and editable text and charts, so a market-sizing slide, a framework slide, and a recommendation slide can each carry the specific visual treatment they need rather than sharing one static layout.',
       "A typical consulting brief includes the client's industry, the business question being answered, supporting data, and the recommendation you're building toward. HyperBeing uses that context to decide how much of the deck should be framework-driven versus data-driven, rather than forcing every consulting deck into the same slide sequence.",
     ],
     whoItsFor: {
@@ -97,7 +97,7 @@ export const SERVICE_PAGES = {
       'Write or paste your engagement brief: client context, data, frameworks, and the argument you want the deck to make.',
       'HyperBeing reads the full brief and proposes a slide-by-slide structure.',
       'You review and approve the structure before any visuals are generated.',
-      'Each slide is generated as an art-directed image based on the approved structure.',
+      'Each slide is composed from scratch on the approved structure: generated imagery with editable text, charts and shapes on top.',
       'Export the finished deck as PowerPoint, PDF, or a shareable link.',
     ],
     faq: [

@@ -5,8 +5,9 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HyperBeing: AI presentations that make people go how?</title>
-    <meta name="description" content="HyperBeing is an AI presentation maker. Give Nova your brief, files or old deck and every slide comes back art-directed, with a real argument and editable text. Export to PowerPoint, PDF or PNG. 54 free credits, no card required." />
+    <title>AI Presentation Maker That Designs Every Slide | HyperBeing</title>
+    <meta name="description" content="HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#02070A" />
     <link rel="canonical" href="https://www.hyperbeing.co/" />
     <link rel="alternate" type="text/markdown" href="https://www.hyperbeing.co/index.md" title="Markdown version for AI readers" />
@@ -14,12 +15,15 @@
     <meta property="og:site_name" content="HyperBeing" />
     <meta property="og:url" content="https://www.hyperbeing.co/" />
     <meta property="og:title" content="HyperBeing: AI presentations that make people go how?" />
-    <meta property="og:description" content="Give Nova your brief. Every slide comes back art-directed, with a real argument, an agency finish and text you can still edit. No templates." />
+    <meta property="og:description" content="HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free." />
     <meta property="og:image" content="https://www.hyperbeing.co/og-image.jpg" />
     <meta property="og:image:alt" content="A HyperBeing campaign slide: launched at 30,000 feet" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HyperBeing: AI presentations that make people go how?" />
-    <meta name="twitter:description" content="Give Nova your brief. Every slide comes back art-directed, with editable text. Export to PowerPoint, PDF or PNG." />
+    <meta name="twitter:description" content="HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free." />
     <meta name="twitter:image" content="https://www.hyperbeing.co/og-image.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -36,95 +40,65 @@
       })();
     </script>
 
-    <!-- Organization schema: identifies HyperBeing as a business entity -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "HyperBeing",
-      "url": "https://www.hyperbeing.co",
-      "description": "AI presentation maker that turns a written brief, files or an old deck into art-directed slides with editable text, built for teams who want to spend less time formatting slides and more time on strategy.",
-      "logo": "https://www.hyperbeing.co/icon.svg",
-      "areaServed": "Worldwide"
-    }
-    </script>
-
-    <!-- SoftwareApplication schema: describes the product itself, its pricing tiers, and category -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "HyperBeing",
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web",
-      "url": "https://www.hyperbeing.co",
-      "description": "AI presentation maker that handles large, messy context without collapsing it into a generic template, and adapts deck style to your industry.",
-      "offers": [
-        { "@type": "Offer", "name": "Basic", "price": "25", "priceCurrency": "USD", "billingIncrement": "P1M" },
-        { "@type": "Offer", "name": "Pro", "price": "65", "priceCurrency": "USD", "billingIncrement": "P1M" },
-        { "@type": "Offer", "name": "Ultra 1", "price": "149", "priceCurrency": "USD", "billingIncrement": "P1M" },
-        { "@type": "Offer", "name": "Ultra 2", "price": "209", "priceCurrency": "USD", "billingIncrement": "P1M" },
-        { "@type": "Offer", "name": "Ultra 3", "price": "269", "priceCurrency": "USD", "billingIncrement": "P1M" },
-        { "@type": "Offer", "name": "Ultra 4", "price": "299", "priceCurrency": "USD", "billingIncrement": "P1M" }
-      ]
-    }
-    </script>
-
-    <!-- FAQPage schema lives in Homepage.jsx, next to the visible FAQ section it describes,
-         so the two never drift out of sync. -->
-
-    <!-- Service schema: one entry per pricing tier, framed as a distinct service offering -->
+    <!-- Structured data for search engines and AI answer engines. Prices
+         mirror src/pages/landingData.js and backend config/credits.js.
+         FAQPage lives in Homepage.jsx next to the visible FAQ; each public
+         page gets a BreadcrumbList from scripts/prerender.mjs. Only facts
+         that are on the page: no ratings or reviews we can't show. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@graph": [
         {
-          "@type": "Service",
-          "name": "HyperBeing Basic",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "25", "priceCurrency": "USD", "billingIncrement": "P1M" }
+          "@type": "Organization",
+          "@id": "https://www.hyperbeing.co/#org",
+          "name": "HyperBeing",
+          "url": "https://www.hyperbeing.co/",
+          "logo": "https://www.hyperbeing.co/apple-touch-icon.png",
+          "description": "HyperBeing makes an AI presentation maker that turns a brief, files or an old deck into fully designed slides with editable text, charts and shapes.",
+          "email": "team@hyperbeing.co",
+          "areaServed": "Worldwide"
         },
         {
-          "@type": "Service",
-          "name": "HyperBeing Pro",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "65", "priceCurrency": "USD", "billingIncrement": "P1M" }
+          "@type": "WebSite",
+          "@id": "https://www.hyperbeing.co/#website",
+          "url": "https://www.hyperbeing.co/",
+          "name": "HyperBeing",
+          "alternateName": "HyperBeing AI presentation maker",
+          "publisher": { "@id": "https://www.hyperbeing.co/#org" },
+          "inLanguage": "en"
         },
         {
-          "@type": "Service",
-          "name": "HyperBeing Ultra 1",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "149", "priceCurrency": "USD", "billingIncrement": "P1M" }
-        },
-        {
-          "@type": "Service",
-          "name": "HyperBeing Ultra 2",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "209", "priceCurrency": "USD", "billingIncrement": "P1M" }
-        },
-        {
-          "@type": "Service",
-          "name": "HyperBeing Ultra 3",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "269", "priceCurrency": "USD", "billingIncrement": "P1M" }
-        },
-        {
-          "@type": "Service",
-          "name": "HyperBeing Ultra 4",
-          "serviceType": "AI presentation generation",
-          "provider": { "@type": "Organization", "name": "HyperBeing" },
-          "areaServed": "Worldwide",
-          "offers": { "@type": "Offer", "price": "299", "priceCurrency": "USD", "billingIncrement": "P1M" }
+          "@type": "SoftwareApplication",
+          "@id": "https://www.hyperbeing.co/#app",
+          "name": "HyperBeing",
+          "applicationCategory": "BusinessApplication",
+          "applicationSubCategory": "AI presentation maker",
+          "operatingSystem": "Web browser",
+          "url": "https://www.hyperbeing.co/",
+          "image": "https://www.hyperbeing.co/og-image.jpg",
+          "screenshot": "https://www.hyperbeing.co/landing/slides/s23.webp",
+          "publisher": { "@id": "https://www.hyperbeing.co/#org" },
+          "description": "AI presentation maker. Type, paste or speak a brief, attach PDFs, spreadsheets or an old deck, and get a deck whose every slide is composed from scratch for your industry and brand: generated imagery plus editable text, charts and shapes. Exports to PowerPoint, PDF and PNG.",
+          "featureList": [
+            "Generates complete slide decks from a written or spoken brief",
+            "Voice input transcribed on the device with open-source Whisper",
+            "Reads PDF, PowerPoint, Excel, Word, CSV and text files",
+            "Redesigns an existing PowerPoint deck",
+            "Matches the deck's visual style to the industry and audience, no templates",
+            "Editable text, native charts and shapes on every slide",
+            "Edit any slide in plain language, with version history",
+            "Native PowerPoint (.pptx), PDF and PNG export"
+          ],
+          "offers": [
+            { "@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "54 free credits on sign-up, no card required" },
+            { "@type": "Offer", "name": "Basic", "price": "25", "priceCurrency": "USD", "description": "1,200 credits per month" },
+            { "@type": "Offer", "name": "Pro", "price": "65", "priceCurrency": "USD", "description": "3,200 credits per month" },
+            { "@type": "Offer", "name": "Ultra 1", "price": "149", "priceCurrency": "USD", "description": "8,000 credits per month" },
+            { "@type": "Offer", "name": "Ultra 2", "price": "209", "priceCurrency": "USD", "description": "11,200 credits per month" },
+            { "@type": "Offer", "name": "Ultra 3", "price": "269", "priceCurrency": "USD", "description": "14,400 credits per month" },
+            { "@type": "Offer", "name": "Ultra 4", "price": "299", "priceCurrency": "USD", "description": "16,000 credits per month" }
+          ]
         }
       ]
     }

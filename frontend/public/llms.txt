@@ -1,84 +1,77 @@
 # HyperBeing
 
-## About
-HyperBeing is an AI presentation maker built for hyper-personalized, large-context decks. You give Nova, HyperBeing's AI art director, a written brief (plus PDFs, spreadsheets, Word documents or an old PowerPoint if you have them). Nova reads all of it, proposes a slide plan, and composes every slide from scratch: generated imagery plus real, editable text, charts, shapes and icons, instead of filling in a template. It adapts the deck's style (its "register") to your industry and audience, so a fintech board update and a fashion launch don't come out looking the same. Built for teams who are tired of burning hours on slides instead of strategy.
+> HyperBeing (https://www.hyperbeing.co) is an AI presentation maker. You type, paste or simply say your brief, attach any files you have (PDF, PowerPoint, Excel, Word, CSV), and Nova, HyperBeing's AI art director, builds a complete deck in which every slide is composed from scratch for your industry and brand: generated imagery plus real, editable text, charts and shapes. No templates. Export to native PowerPoint (.pptx), PDF or PNG. New accounts get 54 free credits, no card required.
+
+## Key pages
+
+- [Homepage: product, examples, pricing and FAQ](https://www.hyperbeing.co/): plain-text version at https://www.hyperbeing.co/index.md
+- [Marketing decks](https://www.hyperbeing.co/services/marketing-decks): campaign pitches, brand reviews and marketing reports. Text version: https://www.hyperbeing.co/services/marketing-decks/index.md
+- [Consulting decks](https://www.hyperbeing.co/services/consulting-decks): client engagements, strategy reviews and pitch documents built from long, detailed briefs. Text version: https://www.hyperbeing.co/services/consulting-decks/index.md
+- [Pricing](https://www.hyperbeing.co/#pricing)
+- [Terms of Service](https://www.hyperbeing.co/terms)
+- [Privacy Policy](https://www.hyperbeing.co/privacy)
+
+## What it does
+
+- Builds complete, fully designed slide decks from a brief, in about 5 to 10 minutes.
+- Accepts the brief however it comes: typed, pasted, or spoken. Voice input ("Talk it out") streams the words onto the page while you speak, and is transcribed on your own device with open-source Whisper, so audio is never uploaded.
+- Reads attached files in full (PDF, PowerPoint, Excel, Word, CSV, text) and keeps the exact numbers.
+- Redesigns an existing PowerPoint: keeps the content, rebuilds every slide from scratch.
+- Matches the visual "register" to the brief (consulting exhibit, investor pitch, editorial campaign, product keynote, corporate report and more), so a fintech board update and a fashion launch look different.
+- Every slide has editable text, native charts, shapes and icons. Edit directly, or ask Nova to change a slide in plain language; every version is kept.
+- Exports native PowerPoint (.pptx) with editable objects, plus PDF and PNG. Exporting is always free.
 
 ## How it works
-1. Brief: paste the whole messy thing, or attach files. Nova can also redesign an existing deck.
+
+1. Brief: type it, paste it or say it, and attach any files.
 2. Plan: Nova reads everything, then proposes a slide map built around your argument.
 3. Compose: every slide is art-directed on its own, in parallel (3 at a time on Basic, 6 on Pro, unlimited on Ultra).
-4. Edit and export: click any text to change it, ask Nova for changes in plain language, then export to PowerPoint (.pptx, with native editable objects), PDF or PNG. Exporting is always free.
+4. Edit and export: change anything, then download PowerPoint, PDF or PNG.
 
-## Free trial
-New accounts get 54 free credits, enough for a first 3-slide deck, with no card required. A slide costs 18 credits.
+## Pricing
 
-## Services and Pricing
-Plans and checkout are on the homepage: https://www.hyperbeing.co/#pricing
+Every new account gets 54 free credits, enough for a first 3-slide deck, with no card required. A slide costs 18 credits. Plans and checkout: https://www.hyperbeing.co/#pricing
 
 Monthly billing (monthly credits in brackets):
 - Basic: $25/month (1,200 credits)
-- Pro: $65/month (3,200 credits)
+- Pro: $65/month (3,200 credits), includes Design Mode (AI images and video)
 - Ultra 1: $149/month (8,000 credits)
 - Ultra 2: $209/month (11,200 credits)
 - Ultra 3: $269/month (14,400 credits)
 - Ultra 4: $299/month (16,000 credits)
 
-Annual billing (billed yearly, shown as per-month cost):
-- Basic: $20/month
-- Pro: $52/month
-- Ultra 1: $116/month
-- Ultra 2: $157/month
-- Ultra 3: $194/month
-- Ultra 4: $209/month
+Annual billing (billed yearly, shown as per-month cost): Basic $20, Pro $52, Ultra 1 $116, Ultra 2 $157, Ultra 3 $194, Ultra 4 $209.
 
-## Locations
-- United States (remote-first, no physical office)
+## Who it's for
 
-## Contact
-- Website: https://www.hyperbeing.co
-- Hours: Available 24 hours, every day
+Consultants, marketers, brand and agency teams, founders raising money, investment bankers and analysts: anyone who builds decks often and wants the time back for the thinking.
 
-## Service Area
-Worldwide
+## How it compares
 
-## Key Facts
-- Recently launched
-- Used by teams at Unilever, plus founders, marketers, consultants, and investment bankers
-- Ideal for: consultants, marketers, corporates, founders, investment bankers
+HyperBeing holds large context: hand it a long, messy brief and it keeps the thread instead of flattening it into a generic template, which template-first tools like Gamma and Canva and general-purpose AI chat assistants tend to do. It also changes its visual style by industry and audience instead of producing one-size-fits-all output. Template-based tools remain quicker for simple text-first decks.
 
-## Markdown Mirrors (Clean AI-Readable Versions)
-Every page on this site has a plain markdown mirror. Add /index.md to any URL to get the clean content without navigation, scripts, or layout chrome.
-- https://www.hyperbeing.co/index.md
-- https://www.hyperbeing.co/services/marketing-decks/index.md
-- https://www.hyperbeing.co/services/consulting-decks/index.md
-- https://www.hyperbeing.co/terms/index.md
-- https://www.hyperbeing.co/privacy/index.md
+## Key facts
 
-## What Makes Us Different
-HyperBeing holds large context. You can hand it a long, messy brief and it keeps the thread instead of flattening it into a generic template — something tools like Gamma, Canva, and general-purpose AI chat assistants struggle to do. It also adapts to the style of your niche, producing decks that actually look and read differently depending on industry, instead of one-size-fits-all output.
+- Web app, available worldwide; remote-first company based in the United States.
+- Used by teams at Unilever, plus founders, marketers, consultants and investment bankers.
+- Contact: team@hyperbeing.co
 
-## Frequently Asked Questions
+## FAQ
 
-**How much does HyperBeing cost?**
-Plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing lowers the per-month cost, starting at $20/month for Basic.
-
-**What's the difference between the plans?**
-Basic and Pro suit individuals and small teams with lighter deck volume. The Ultra tiers (1-4) are built for teams with higher deck volume and more complex, large-context briefs.
-
-**Can HyperBeing handle a long, messy brief?**
-Yes. Large-context handling is the core feature — it keeps the thread of a long brief instead of losing detail or forcing it into a rigid template.
-
-**How is this different from Gamma, Canva, or Claude for making decks?**
-Those tools tend to flatten long briefs into generic templates and use similar styling regardless of industry. HyperBeing preserves large-context detail and adapts deck style to your specific niche.
-
-**Who is HyperBeing built for?**
-Consultants, marketers, corporate teams, founders, and investment bankers who spend significant time building decks and want to redirect that time to strategy.
+**What is HyperBeing?**
+An AI presentation maker that turns a brief (typed, pasted or spoken) plus any files into a fully designed, editable deck.
 
 **Is there a free trial?**
-Check www.hyperbeing.co for current trial availability and plan details.
+Yes. New accounts get 54 free credits, enough for a 3-slide deck, with no card required.
 
-**Where is HyperBeing available?**
-Worldwide. It's a web-based product with no location restrictions.
+**Can I talk instead of typing my brief?**
+Yes. Tap "Talk it out" and ramble; your words appear while you speak. Transcription happens on your device.
+
+**Can I edit the slides?**
+Yes. Text, charts, shapes and icons are real objects, editable in HyperBeing or in PowerPoint after export.
+
+**What can I export to?**
+PowerPoint (.pptx) with native editable objects, PDF and PNG. Always free.
 
 **Who uses HyperBeing?**
 HyperBeing counts Unilever as a client and holds a 4.9/5 rating from users.

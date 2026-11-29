@@ -1,8 +1,8 @@
 ---
-title: "HyperBeing: AI presentations that make people go how?"
-description: "HyperBeing is an AI presentation maker. Give Nova your brief, files or old deck and every slide comes back art-directed, with a real argument and editable text. Export to PowerPoint, PDF or PNG. 54 free credits, no card required."
+title: "AI Marketing Deck Maker | HyperBeing"
+description: "AI-generated marketing decks for campaign pitches, brand reviews, and quarterly reports. Built from your brief in 5-10 minutes."
 url: "https://www.hyperbeing.co/services/marketing-decks"
-last_updated: 2026-11-17
+last_updated: 2026-11-29
 ---
 
 Use case
@@ -15,7 +15,7 @@ HyperBeing turns a marketing brief into a fully designed deck, so your team spen
 
 A marketing deck from HyperBeing is generated from a written brief rather than a template. You describe the campaign, the brand, the audience, and the goal of the deck, and HyperBeing reads the full brief before building a slide plan.
 
-Each slide is produced as an art-directed image rather than text dropped into a fixed layout, so the visual style can shift with the brand instead of looking the same as every other deck built on the platform.
+Each slide is composed from scratch (generated imagery plus real, editable text, charts and shapes) rather than text dropped into a fixed layout, so the visual style can shift with the brand instead of looking the same as every other deck built on the platform.
 
 A typical brief includes the campaign objective, target audience, key messaging, any performance data from a past campaign, and the tone of the brand. HyperBeing uses that context to decide how the deck should look, not just what it should say, so a consumer brand deck and a B2B SaaS deck come out visually distinct.
 
@@ -52,7 +52,7 @@ A marketing deck typically takes 5 to 10 minutes to generate, from submitting th
 1. Write or paste your marketing brief: campaign goal, audience, brand context, and any data you want included.
 2. HyperBeing reads the full brief and proposes a slide-by-slide structure.
 3. You review and approve the structure before any visuals are generated.
-4. Each slide is generated as an art-directed image based on the approved structure.
+4. Each slide is composed from scratch on the approved structure: generated imagery with editable text, charts and shapes on top.
 5. Export the finished deck as PowerPoint, PDF, or a shareable link.
 
 ## Frequently asked questions

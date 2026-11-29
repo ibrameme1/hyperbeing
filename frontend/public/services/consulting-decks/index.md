@@ -1,8 +1,8 @@
 ---
-title: "HyperBeing: AI presentations that make people go how?"
-description: "HyperBeing is an AI presentation maker. Give Nova your brief, files or old deck and every slide comes back art-directed, with a real argument and editable text. Export to PowerPoint, PDF or PNG. 54 free credits, no card required."
+title: "AI Consulting Deck Maker | HyperBeing"
+description: "AI-generated consulting decks for client engagements, strategy reviews, and pitch documents. Handles long, detailed briefs without losing the narrative."
 url: "https://www.hyperbeing.co/services/consulting-decks"
-last_updated: 2026-11-17
+last_updated: 2026-11-29
 ---
 
 Use case
@@ -15,7 +15,7 @@ HyperBeing generates consulting decks from a full engagement brief, keeping the 
 
 Consulting work usually starts with a long, messy brief: client background, data points, frameworks, and a narrative argument that has to hold together across dozens of slides. HyperBeing reads that entire brief before generating a slide plan, instead of processing it in fragments.
 
-Each slide is generated as its own art-directed image, so a market-sizing slide, a framework slide, and a recommendation slide can each carry the specific visual treatment they need rather than sharing one static layout.
+Each slide is composed on its own, with generated imagery and editable text and charts, so a market-sizing slide, a framework slide, and a recommendation slide can each carry the specific visual treatment they need rather than sharing one static layout.
 
 A typical consulting brief includes the client's industry, the business question being answered, supporting data, and the recommendation you're building toward. HyperBeing uses that context to decide how much of the deck should be framework-driven versus data-driven, rather than forcing every consulting deck into the same slide sequence.
 
@@ -52,7 +52,7 @@ A consulting deck typically takes 5 to 10 minutes to generate. Longer engagement
 1. Write or paste your engagement brief: client context, data, frameworks, and the argument you want the deck to make.
 2. HyperBeing reads the full brief and proposes a slide-by-slide structure.
 3. You review and approve the structure before any visuals are generated.
-4. Each slide is generated as an art-directed image based on the approved structure.
+4. Each slide is composed from scratch on the approved structure: generated imagery with editable text, charts and shapes on top.
 5. Export the finished deck as PowerPoint, PDF, or a shareable link.
 
 ## Frequently asked questions

@@ -1,8 +1,8 @@
 ---
-title: "HyperBeing: AI presentations that make people go how?"
-description: "HyperBeing is an AI presentation maker. Give Nova your brief, files or old deck and every slide comes back art-directed, with a real argument and editable text. Export to PowerPoint, PDF or PNG. 54 free credits, no card required."
+title: "Terms of Service | HyperBeing"
+description: "The terms that govern your use of HyperBeing, the AI presentation maker: accounts, credits, subscriptions, acceptable use and content ownership."
 url: "https://www.hyperbeing.co/terms"
-last_updated: 2026-11-17
+last_updated: 2026-11-29
 ---
 
 Legal

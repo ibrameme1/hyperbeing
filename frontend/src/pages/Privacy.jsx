@@ -1,9 +1,11 @@
 import PublicPage from '../components/PublicPage';
+import { useSeo } from '../seo';
 
 const LAST_UPDATED = 'May 28, 2025';
 
 
 export default function Privacy() {
+  useSeo('/privacy');
   return (
     <PublicPage eyebrow="Legal" title="Privacy Policy" meta={`Last updated: ${LAST_UPDATED}`}>
       <div className="pub-legal">

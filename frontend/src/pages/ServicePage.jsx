@@ -1,10 +1,12 @@
 import { useParams, Link, Navigate } from 'react-router-dom';
 import PublicPage from '../components/PublicPage';
 import { SERVICE_PAGES } from '../data/servicePages';
+import { useSeo } from '../seo';
 
 export default function ServicePage() {
   const { slug } = useParams();
   const data = SERVICE_PAGES[slug];
+  useSeo(`/services/${slug}`);
 
   if (!data) return <Navigate to="/" replace />;
 

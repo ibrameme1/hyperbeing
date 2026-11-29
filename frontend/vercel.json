@@ -3,9 +3,60 @@
     {
       "source": "/(.*)\\.md",
       "headers": [
-        { "key": "Content-Type", "value": "text/plain; charset=utf-8" }
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/index.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.hyperbeing.co/>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/:path*/index.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://www.hyperbeing.co/:path*>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/llms.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
       ]
     }
   ],
-  "rewrites": [{ "source": "/:path+", "destination": "/app.html" }]
+  "rewrites": [
+    {
+      "source": "/services/marketing-decks",
+      "destination": "/services/marketing-decks.html"
+    },
+    {
+      "source": "/services/consulting-decks",
+      "destination": "/services/consulting-decks.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/:path+",
+      "destination": "/app.html"
+    }
+  ]
 }

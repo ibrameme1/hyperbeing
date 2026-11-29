@@ -7,6 +7,7 @@ import {
   thumb, full, SLIDE_ALT, ALL, WALL, CASE, RANGE, STUDIO_SLIDES, RAMBLE,
   PLANS, ULTRA_TIERS, ULTRA_FEATURES, FAQ, CREDITS_PER_DECK, FREE_CREDITS,
 } from './landingData';
+import { useSeo } from '../seo';
 import './landing.css';
 
 // The marketing landing page. Ported from the approved standalone design:
@@ -127,9 +128,7 @@ export default function Homepage() {
   const startHref = user ? '/dashboard' : '/login?mode=signup';
   const startLabel = user ? 'Open dashboard' : 'Start free';
 
-  useEffect(() => {
-    document.title = 'HyperBeing: AI presentations that make people go how?';
-  }, []);
+  useSeo('/');
 
   /* ---------- lightbox ---------- */
   const openLightbox = useCallback((id, scope) => {
@@ -510,7 +509,7 @@ export default function Homepage() {
             {/* The copy sits on its own soft shadow (.hero-copy::before) so the
                 light field can stay bright at the edges without fighting the text. */}
             <div className="hero-copy">
-              <span className="pill"><i />AI presentation studio</span>
+              <span className="pill"><i />AI presentation maker</span>
               <h1>Presentations that make people go <em className="how">how?</em></h1>
               <p className="lede">
                 <span className="d-only">Tell Nova what you need, however messy it comes out. Type it, paste it or just say it. You get a deck that looks made for your industry and your brand. No templates, ever.</span>

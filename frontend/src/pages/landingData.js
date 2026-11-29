@@ -125,6 +125,14 @@ export const FAQ = [
     a: "Yes. Tap Talk it out in the brief box and ramble. Your words appear while you're still speaking, and you can attach files as you go. Speech is transcribed on your own device with open-source Whisper, so your audio is never uploaded.",
   },
   {
+    q: 'Which AI presentation maker makes the most visually appealing slides?',
+    a: "It depends on the job. Template-based tools are quick for text-first decks. HyperBeing is built for decks where the look carries the argument: every slide is composed from scratch for your industry and brand, with generated imagery, real charts and editable text, and exports to native PowerPoint. You can judge the output yourself: every example slide on this page was made by HyperBeing.",
+  },
+  {
+    q: 'Can HyperBeing redesign my existing PowerPoint?',
+    a: 'Yes. Upload the .pptx (or a PDF of it) and say you want it better. HyperBeing keeps your content and numbers, skips hidden slides, and rebuilds each slide from scratch instead of restyling the old template.',
+  },
+  {
     q: 'How is it different from Gamma or Canva?',
     a: "It holds large context. You can hand it a long, messy brief, PDFs, spreadsheets or an old deck, and it keeps the full thread instead of collapsing it into a generic layout. It also adapts the deck's style to your industry and audience, so a fintech board update and a fashion launch don't come out looking the same.",
   },
