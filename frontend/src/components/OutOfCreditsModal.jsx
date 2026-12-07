@@ -21,7 +21,12 @@ const PLAN_LADDER = ['free', 'basic', 'pro', 'ultra1', 'ultra2', 'ultra3', 'ultr
 
 const PLAN_ICONS = { basic: Zap, pro: Crown, ultra1: Rocket, ultra2: Rocket, ultra3: Rocket, ultra4: Rocket };
 
+// Business seats: credits come with the seat, so there's nothing personal to
+// upsell. A member can't buy a personal plan while they hold a seat.
+const BUSINESS = ['team', 'scale'];
+
 function getUpgradeOptions(currentPlan, suggestedPlan) {
+  if (BUSINESS.includes(currentPlan)) return [];
   // Legacy 'ultra' rows are equivalent to ultra1 for ladder purposes.
   const normalized = currentPlan === 'ultra' ? 'ultra1' : currentPlan;
   const idx = Math.max(PLAN_LADDER.indexOf(normalized), 0);
@@ -104,7 +109,9 @@ export default function OutOfCreditsModal({ currentPlan = 'free', details = null
               <p style={{ fontFamily: 'Inter,system-ui,sans-serif', fontSize: 14, color: '#888888' }}>
                 {details?.action_type && ACTION_LABELS[details.action_type]
                   ? `You need ${details.credits_needed ?? 'more'} credits to ${ACTION_LABELS[details.action_type]}, but you only have ${details.credits_remaining ?? 0} left.`
-                  : currentPlan?.startsWith('ultra')
+                  : BUSINESS.includes(currentPlan)
+                    ? "Your seat's credits refill at the start of your next monthly cycle."
+                    : currentPlan?.startsWith('ultra')
                     ? 'Your credits reset at the start of your next billing cycle.'
                     : 'Top up by upgrading your plan or wait for your next billing cycle.'}
               </p>
@@ -173,7 +180,7 @@ export default function OutOfCreditsModal({ currentPlan = 'free', details = null
             )}
 
             {/* Manage / downgrade */}
-            {currentPlan !== 'free' && (
+            {currentPlan !== 'free' && !BUSINESS.includes(currentPlan) && (
               <>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '4px 0' }}>
                   <div style={{ flex: 1, height: 1, background: '#1C2024' }} />
@@ -212,12 +219,12 @@ export default function OutOfCreditsModal({ currentPlan = 'free', details = null
 
             {/* View all plans */}
             <button
-              onClick={() => { onClose(); navigate('/#pricing'); }}
+              onClick={() => { onClose(); navigate(BUSINESS.includes(currentPlan) ? '/team' : '/#pricing'); }}
               style={{ width: '100%', textAlign: 'center', fontFamily: 'Inter,sans-serif', fontSize: 13, color: '#555555', background: 'none', border: 'none', cursor: 'pointer', padding: '8px 0' }}
               onMouseEnter={e => e.currentTarget.style.color = '#888888'}
               onMouseLeave={e => e.currentTarget.style.color = '#555555'}
             >
-              View all plans →
+              {BUSINESS.includes(currentPlan) ? 'View your team →' : 'View all plans →'}
             </button>
           </div>
         </motion.div>

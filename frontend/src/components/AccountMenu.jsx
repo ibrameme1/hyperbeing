@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, CreditCard, User, BarChart2 } from 'lucide-react';
+import { LogOut, CreditCard, User, BarChart2, Users } from 'lucide-react';
 
 // ─── Account menu ──────────────────────────────────────────────────────────
 export default function AccountMenu({ user, credits, currentPlan, isAdmin, onLogout, onUpgrade }) {
@@ -16,7 +16,8 @@ export default function AccountMenu({ user, credits, currentPlan, isAdmin, onLog
   }, []);
 
   const initials = (user?.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const PLAN_MAX = { free: 54, basic: 1200, pro: 3200, ultra: 8000, ultra1: 8000, ultra2: 11200, ultra3: 14400, ultra4: 16000 };
+  const PLAN_MAX = { free: 54, basic: 1200, pro: 3200, ultra: 8000, ultra1: 8000, ultra2: 11200, ultra3: 14400, ultra4: 16000, team: 3000, scale: 6000 };
+  const onTeam = currentPlan === 'team' || currentPlan === 'scale';
   const planMax = PLAN_MAX[currentPlan] ?? 54;
   const pct = isAdmin ? 100 : planMax > 0 ? Math.min(100, Math.round((credits / planMax) * 100)) : 0;
   const low = !isAdmin && credits !== null && credits < 18;
@@ -110,11 +111,11 @@ export default function AccountMenu({ user, credits, currentPlan, isAdmin, onLog
                       {currentPlan} plan
                     </span>
                     <button
-                      onClick={() => { onUpgrade(); setOpen(false); }}
+                      onClick={() => { if (onTeam) window.location.href = '/team'; else onUpgrade(); setOpen(false); }}
                       className="text-xs font-semibold transition-colors hover:opacity-80"
                       style={{ color: '#0297DE' }}
                     >
-                      {currentPlan === 'free' ? 'Upgrade →' : 'Manage plan →'}
+                      {currentPlan === 'free' ? 'Upgrade →' : onTeam ? 'Team →' : 'Manage plan →'}
                     </button>
                   </div>
                 </div>
@@ -142,6 +143,14 @@ export default function AccountMenu({ user, credits, currentPlan, isAdmin, onLog
               >
                 <User size={15} style={{ color: '#00F0FF' }} />
                 View profile
+              </button>
+              <button
+                onClick={() => { window.location.href = '/team'; setOpen(false); }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors hover:opacity-80 text-left"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <Users size={15} style={{ color: '#0297DE' }} />
+                Team
               </button>
               <button
                 onClick={() => { onUpgrade(); setOpen(false); }}

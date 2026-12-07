@@ -2,7 +2,7 @@
 title: "AI Presentation Maker That Designs Every Slide | HyperBeing"
 description: "HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free."
 url: "https://www.hyperbeing.co/"
-last_updated: 2026-11-29
+last_updated: 2026-12-07
 ---
 
 AI presentation maker
@@ -227,17 +227,19 @@ Pricing
 
 ## Pick your plan. *Start creating.*
 
-Six plans, from your first deck to agency scale. Every plan includes AI image generation, PowerPoint and PDF export and Nova's full art-direction engine.
+Plans for one person or a whole team. Every plan includes AI image generation, PowerPoint and PDF export and Nova's full art-direction engine.
 
-MonthlyAnnualsave up to 30%
+IndividualBusiness
+
+MonthlyAnnualSave up to 30%
 
 ### Basic
 
 For first-time AI presentation makers
 
-**$20**~~$25~~/month20% OFF
+**$25**/month
 
-Billed $240/year
+Billed monthly   monthly plan only
 
 ✦ 1,200 credits / month
 
@@ -257,9 +259,9 @@ Most popular
 
 For people who present every week
 
-**$52**~~$65~~/month20% OFF
+**$52**~~$65~~/monthSave 20%
 
-Billed $624/year
+Billed $624/yearSave $156/yr
 
 ✦ 3,200 credits / month
 
@@ -278,11 +280,11 @@ Best value
 
 ### Ultra Ultra 1
 
-For power users and agencies. Pick your credit level.
+For power users. Pick your credit level.
 
-**$116**~~$149~~/month22% OFF
+**$116**~~$149~~/monthSave 22%
 
-Billed $1,392/year
+Billed $1,392/yearSave $396/yr
 
 Credits per month**8,000**
 
@@ -294,16 +296,15 @@ Ultra 1Ultra 2Ultra 3Ultra 4
 - Fastest generation
 - Unlimited parallel generation
 - Custom brand kits
-- Team workspace (soon)
 - Dedicated support
 
 About 88 five-slide decks a month
 
 Choose Ultra 1
 
-**Need a plan for your team?** Custom credit volumes, shared workspaces, priority onboarding, SLA support and flexible billing.
+**Buying for a team?** Per-seat plans with their own logins, invites and one invoice for everyone.
 
-`team@hyperbeing.co`Copy
+See Business plans →
 
 New accounts get **54 free credits**. No card required.
 
@@ -333,7 +334,11 @@ It holds large context. You can hand it a long, messy brief, PDFs, spreadsheets 
 
 How much does HyperBeing cost?
 
-Plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing lowers the cost, from $20/month for Basic to $209/month for Ultra 4. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.
+Personal plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing on Pro and Ultra lowers the cost, from $52/month for Pro to $209/month for Ultra 4. Teams pay per seat on the Team and Scale plans. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.
+
+Do you have plans for teams?
+
+Yes. Team is for small teams (from 2 seats) and Scale for high-volume teams (from 5 seats). Every seat is one person with their own login, their own decks and their own monthly credits. The admin invites people by email, removes them, and adds or drops seats from the team page, all on one invoice. For SSO, invoicing or custom volumes, ask about Enterprise.
 
 How long does a deck take?
 

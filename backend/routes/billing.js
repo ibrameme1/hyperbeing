@@ -2,8 +2,12 @@ import { Router } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import {
   stripe, PLANS, ULTRA_TIERS, PLAN_LADDER, getOrCreateSubscription, resetCreditsForPlan, grantCredits, isAdmin,
-  applyPlanUpgrade, scheduleDowngrade, scheduleCancellation,
+  applyPlanUpgrade, scheduleDowngrade, scheduleCancellation, markIntroOfferUsed, introOfferAvailable,
 } from '../services/stripeService.js';
+import {
+  assertPriceMatches, introCoupon, renewalTerms, invoiceSubscriptionId, subscriptionPeriodEndIso,
+} from '../services/stripePricing.js';
+import { handleTeamStripeEvent, currentMembership } from '../services/teamService.js';
 import { canUseDesignMode } from '../config/credits.js';
 
 // Plan ordering derived from the single source of truth in config/credits.js.
@@ -47,11 +51,15 @@ function applyCheckoutSession(session) {
   ).run(subscriptionId, planKey, 'active', null, userId);
 
   resetCreditsForPlan(userId, planKey);
+  const introApplied = session.metadata?.introApplied === '1';
+  if (introApplied) markIntroOfferUsed(userId);
 
   const user = db.prepare('SELECT name, email FROM users WHERE id = ?').get(userId);
   if (user?.email) {
     const plan = PLANS[planKey];
-    sendPurchaseConfirmation(user.name, user.email, plan?.name || planKey, plan?.credits || 0);
+    const billing = session.metadata?.billing === 'annual' ? 'annual' : 'monthly';
+    const note = plan && session.metadata?.billing ? renewalTerms(planKey, billing, 1, { intro: introApplied }) : null;
+    sendPurchaseConfirmation(user.name, user.email, plan?.name || planKey, plan?.credits || 0, note);
   }
 
   getPostHog()?.capture({
@@ -90,7 +98,7 @@ router.get('/subscription', authMiddleware, async (req, res) => {
           stripe.subscriptions.retrieve(sub.stripe_subscription_id),
           previewUpcoming(),
         ]);
-        current_period_end = new Date(stripeSub.current_period_end * 1000).toISOString();
+        current_period_end = subscriptionPeriodEndIso(stripeSub) || sub.current_period_end;
         cancel_at_period_end = !!stripeSub.cancel_at_period_end;
         if (upcoming?.next_payment_attempt) {
           next_payment_date = new Date(upcoming.next_payment_attempt * 1000).toISOString();
@@ -112,7 +120,18 @@ router.get('/subscription', authMiddleware, async (req, res) => {
     }
 
     const plan = PLANS[sub.plan] || PLANS.free;
-    res.json({ subscription: { ...sub, current_period_end, is_admin: admin, next_payment_date, cancel_at_period_end, can_use_design_mode: admin || canUseDesignMode(sub.plan) }, plan });
+    const membership = currentMembership(req.userId);
+    res.json({
+      subscription: {
+        ...sub, current_period_end, is_admin: admin, next_payment_date, cancel_at_period_end,
+        can_use_design_mode: admin || canUseDesignMode(sub.plan),
+        intro_offer_available: introOfferAvailable(req.userId),
+        // Business seat, if any: the UI shows "Team" instead of personal upsells.
+        team_role: membership ? (membership.role === 'owner' ? 'owner' : 'member') : null,
+        team_status: membership ? membership.team_status : null,
+      },
+      plan,
+    });
   } catch (err) {
     logger.error('get subscription failed', { errorMessage: err.message, userId: req.userId });
     res.status(500).json({ error: 'Could not load subscription. Please try again.' });
@@ -129,6 +148,12 @@ router.post('/checkout', authMiddleware, billingLimiter,
   async (req, res) => {
   const { planKey, billing = 'monthly', ultraTier } = req.body;
   const isAnnual = billing === 'annual';
+  if (planKey === 'basic' && isAnnual) {
+    return res.status(400).json({ error: 'Basic is billed monthly only. Choose monthly billing, or Pro for the annual discount.' });
+  }
+  if (currentMembership(req.userId)) {
+    return res.status(409).json({ error: 'Your account has a team seat. Ask your team admin for changes, or leave the team before buying a personal plan.', code: 'ON_TEAM' });
+  }
   let priceId;
   let actualPlanKey = planKey;
   if (planKey === 'ultra') {
@@ -144,7 +169,13 @@ router.post('/checkout', authMiddleware, billingLimiter,
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments are not available right now. Please contact support.' });
 
   try {
+    // Refuse a Stripe Price that doesn't charge what the page shows (e.g. an
+    // old discounted annual Price left in the env with the intro coupon on top).
+    const price = await assertPriceMatches(priceId, actualPlanKey, isAnnual ? 'annual' : 'monthly');
+    const billingKey = isAnnual ? 'annual' : 'monthly';
     let sub = getOrCreateSubscription(req.userId);
+    // First month / first year price, once per account.
+    const coupon = introOfferAvailable(req.userId) ? await introCoupon(actualPlanKey, billingKey, 1, price.currency) : null;
 
     // If user already has an active paid subscription, use Stripe to update it
     // instead of creating a new checkout session (prevents duplicate subscriptions)
@@ -188,9 +219,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
       if (isDowngrade) {
         // Write pending_plan BEFORE calling Stripe so the webhook sees it and skips the plan update
         const db = getDb();
-        const periodEnd = stripeSub.current_period_end
-          ? new Date(stripeSub.current_period_end * 1000).toISOString()
-          : null;
+        const periodEnd = subscriptionPeriodEndIso(stripeSub);
         scheduleDowngrade(req.userId, actualPlanKey);
         db.prepare('UPDATE subscriptions SET current_period_end = ? WHERE user_id = ?').run(periodEnd, req.userId);
         try {
@@ -218,8 +247,11 @@ router.post('/checkout', authMiddleware, billingLimiter,
             payment_behavior: 'error_if_incomplete',
             billing_cycle_anchor: 'now',
             cancel_at_period_end: false,
+            // The intro coupon is 'once', so it lands on this upgrade invoice only.
+            ...(coupon && { discounts: [{ coupon: coupon.id }] }),
             metadata: { userId: req.userId, planKey: actualPlanKey },
           });
+          if (coupon) markIntroOfferUsed(req.userId);
         } catch (stripeErr) {
           if (stripeErr?.type === 'StripeCardError' || stripeErr?.code === 'card_declined') {
             return res.status(402).json({ error: 'Your card was declined for this upgrade. Please update your payment method and try again.' });
@@ -252,14 +284,22 @@ router.post('/checkout', authMiddleware, billingLimiter,
       customer: customerId,
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
+      ...(coupon && { discounts: [{ coupon: coupon.id }] }),
       success_url: `${frontendUrl()}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${frontendUrl()}/pricing`,
-      metadata: { userId: req.userId, planKey: actualPlanKey },
+      metadata: { userId: req.userId, planKey: actualPlanKey, billing: billingKey, introApplied: coupon ? '1' : '0' },
       subscription_data: { metadata: { userId: req.userId, planKey: actualPlanKey } },
+      // Renewal price disclosed next to the Pay button (e.g. "first year $624,
+      // then $780/year"). Not on the pricing page by design.
+      custom_text: { submit: { message: renewalTerms(actualPlanKey, billingKey, 1, { intro: !!coupon }) } },
+      ...(process.env.STRIPE_TOS_CONSENT === 'true' && { consent_collection: { terms_of_service: 'required' } }),
     });
 
     res.json({ url: session.url });
   } catch (err) {
+    if (err.message === 'PRICE_MISMATCH') {
+      return res.status(503).json({ error: 'This plan is being updated. Please try again shortly or contact support.' });
+    }
     logger.error('stripe checkout failed', { errorMessage: err.message, stack: err.stack, planKey, userId: req.userId, requestId: req.requestId });
     res.status(400).json({ error: 'Could not start checkout. Please try again.' });
   }
@@ -329,6 +369,15 @@ router.post('/webhook', async (req, res) => {
 
   const db = getDb();
 
+  // Business (team) subscriptions have their own lifecycle in teamService.
+  // A failure there answers 500 so Stripe retries (every handler is idempotent).
+  try {
+    if (await handleTeamStripeEvent(event)) return res.json({ received: true });
+  } catch (err) {
+    logger.error('team webhook failed', { errorMessage: err.message, eventType: event.type, eventId: event.id });
+    return res.status(500).json({ error: 'Webhook handling failed.' });
+  }
+
   switch (event.type) {
     case 'checkout.session.completed': {
       applyCheckoutSession(event.data.object);
@@ -337,7 +386,7 @@ router.post('/webhook', async (req, res) => {
 
     case 'invoice.paid': {
       const invoice = event.data.object;
-      const stripeSubId = invoice.subscription;
+      const stripeSubId = invoiceSubscriptionId(invoice);
       if (!stripeSubId) break;
 
       const sub = db.prepare('SELECT * FROM subscriptions WHERE stripe_subscription_id = ?').get(stripeSubId);
@@ -360,7 +409,7 @@ router.post('/webhook', async (req, res) => {
         const newPlanKey = stripeSub.metadata?.planKey;
         if (newPlanKey && PLANS[newPlanKey] && newPlanKey !== sub.plan) {
           applyPlanUpgrade(sub.user_id, newPlanKey);
-          const periodEnd = stripeSub.current_period_end ? new Date(stripeSub.current_period_end * 1000).toISOString() : null;
+          const periodEnd = subscriptionPeriodEndIso(stripeSub);
           db.prepare('UPDATE subscriptions SET current_period_end = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?').run(periodEnd, sub.user_id);
           const _upgradeUser = db.prepare('SELECT name, email FROM users WHERE id = ?').get(sub.user_id);
           const _newPlan = PLANS[newPlanKey];
@@ -380,9 +429,7 @@ router.post('/webhook', async (req, res) => {
       const sub = db.prepare('SELECT * FROM subscriptions WHERE stripe_subscription_id = ?').get(stripeSub.id);
       if (!sub) break;
 
-      const periodEnd = stripeSub.current_period_end
-        ? new Date(stripeSub.current_period_end * 1000).toISOString()
-        : null;
+      const periodEnd = subscriptionPeriodEndIso(stripeSub);
 
       // If a downgrade is scheduled, preserve the displayed plan — only sync status/period
       if (sub.pending_plan) {
@@ -420,12 +467,13 @@ router.post('/webhook', async (req, res) => {
 
     case 'invoice.payment_failed': {
       const invoice = event.data.object;
-      const sub = db.prepare('SELECT * FROM subscriptions WHERE stripe_subscription_id = ?').get(invoice.subscription);
+      const failedSubId = invoiceSubscriptionId(invoice);
+      const sub = failedSubId ? db.prepare('SELECT * FROM subscriptions WHERE stripe_subscription_id = ?').get(failedSubId) : null;
       if (!sub) break;
 
       db.prepare(
         'UPDATE subscriptions SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE stripe_subscription_id = ?'
-      ).run('past_due', invoice.subscription);
+      ).run('past_due', failedSubId);
       const _failUser = db.prepare('SELECT name, email FROM users WHERE id = ?').get(sub.user_id);
       if (_failUser?.email) sendPaymentFailed(_failUser.name, _failUser.email, PLANS[sub.plan]?.name || sub.plan);
       break;

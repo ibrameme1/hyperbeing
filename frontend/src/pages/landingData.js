@@ -93,8 +93,9 @@ export const FREE_CREDITS = 54;
 
 export const PLANS = [
   {
+    // Monthly billing only (no annual price on Stripe).
     key: 'basic', name: 'Basic', for: 'For first-time AI presentation makers',
-    monthly: 25, discount: 0.2, credits: 1200,
+    monthly: 25, discount: 0, monthlyOnly: true, credits: 1200,
     features: ['Standard speed', '3 slides in parallel', 'PowerPoint, PDF & PNG export', 'Add slides & reference image uploads', 'Email support'],
   },
   {
@@ -111,7 +112,27 @@ export const ULTRA_TIERS = [
   { credits: 16000, price: 299, annualDiscount: 0.30 },
 ];
 
-export const ULTRA_FEATURES = ['Everything in Pro', 'Fastest generation', 'Unlimited parallel generation', 'Custom brand kits', 'Team workspace (soon)', 'Dedicated support'];
+export const ULTRA_FEATURES = ['Everything in Pro', 'Fastest generation', 'Unlimited parallel generation', 'Custom brand kits', 'Dedicated support'];
+
+// Business plans, per seat per month. Mirrors backend PLANS (stripeService.js)
+// and BUSINESS_PLANS (config/credits.js): list = the struck-through price,
+// monthly = the first month, annual = the first year. Renewal prices are
+// disclosed at checkout, not here.
+export const BUSINESS_PLANS = [
+  {
+    key: 'team', name: 'Team', for: 'For small teams',
+    list: 79, monthly: 60, annual: 45, credits: 3000, minSeats: 2, defaultSeats: 5,
+    features: ['Everything in Pro', 'Every teammate gets their own login', 'Invite and remove people anytime', 'Add or remove seats yourself', 'One invoice for the whole team', 'Priority support'],
+  },
+  {
+    key: 'scale', name: 'Scale', for: 'For high-volume teams', popular: true,
+    list: 215, monthly: 120, annual: 80, credits: 6000, minSeats: 5, defaultSeats: 5,
+    features: ['Everything in Team', 'Twice the credits per seat', 'Custom brand kits', 'Dedicated support'],
+  },
+];
+
+export const ENTERPRISE_FEATURES = ['Custom credit volumes', 'SSO and audit logs', 'Invoicing and flexible billing', 'SLA and a dedicated success manager', 'Priority onboarding for your team'];
+export const SALES_EMAIL = 'team@hyperbeing.co';
 
 // Visible FAQ and FAQPage JSON-LD are generated from this list, so they can
 // never drift apart.
@@ -138,7 +159,11 @@ export const FAQ = [
   },
   {
     q: 'How much does HyperBeing cost?',
-    a: 'Plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing lowers the cost, from $20/month for Basic to $209/month for Ultra 4. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.',
+    a: 'Personal plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing on Pro and Ultra lowers the cost, from $52/month for Pro to $209/month for Ultra 4. Teams pay per seat on the Team and Scale plans. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.',
+  },
+  {
+    q: 'Do you have plans for teams?',
+    a: "Yes. Team is for small teams (from 2 seats) and Scale for high-volume teams (from 5 seats). Every seat is one person with their own login, their own decks and their own monthly credits. The admin invites people by email, removes them, and adds or drops seats from the team page, all on one invoice. For SSO, invoicing or custom volumes, ask about Enterprise.",
   },
   {
     q: 'How long does a deck take?',

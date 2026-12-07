@@ -40,7 +40,13 @@ Monthly billing (monthly credits in brackets):
 - Ultra 3: $269/month (14,400 credits)
 - Ultra 4: $299/month (16,000 credits)
 
-Annual billing (billed yearly, shown as per-month cost): Basic $20, Pro $52, Ultra 1 $116, Ultra 2 $157, Ultra 3 $194, Ultra 4 $209.
+Annual billing on Pro and Ultra (first year, billed yearly, shown as per-month cost): Pro $52, Ultra 1 $116, Ultra 2 $157, Ultra 3 $194, Ultra 4 $209. Basic is monthly only.
+
+Business plans (per seat; every seat is one person with their own login and monthly credits):
+- Team, for small teams (minimum 2 seats): 3,000 credits per seat per month
+- Scale, for high-volume teams (minimum 5 seats): 6,000 credits per seat per month
+- Enterprise: custom pricing, contact team@hyperbeing.co
+First-period and renewal prices are shown on the pricing page and at checkout.
 
 ## Who it's for
 

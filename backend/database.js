@@ -203,6 +203,62 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_feedback_user ON feedback(user_id);
   `);
 
+  // Business plans (Team / Scale). A team is one Stripe subscription with
+  // quantity = seats; every seat is one person with their OWN subscriptions
+  // row (plan = team/scale, team_id set) and their own monthly credits.
+  // team_members.status: invited | active | suspended (team's payment lapsed,
+  // seat comes back when it's paid) | removed | left | revoked (invite
+  // cancelled) | ended (team cancelled). invited/active/suspended hold a seat.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS teams (
+      id TEXT PRIMARY KEY,
+      owner_user_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      plan TEXT NOT NULL,
+      billing TEXT NOT NULL DEFAULT 'monthly',
+      seats INTEGER NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active',
+      stripe_customer_id TEXT,
+      stripe_subscription_id TEXT UNIQUE,
+      current_period_end DATETIME,
+      cancel_at_period_end INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS team_members (
+      id TEXT PRIMARY KEY,
+      team_id TEXT NOT NULL,
+      user_id TEXT,
+      email TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'member',
+      status TEXT NOT NULL,
+      token_hash TEXT,
+      token_expires_at DATETIME,
+      invited_by TEXT,
+      invited_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      joined_at DATETIME,
+      ended_at DATETIME,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_teams_owner ON teams(owner_user_id);
+    CREATE INDEX IF NOT EXISTS idx_team_members_team ON team_members(team_id);
+    CREATE INDEX IF NOT EXISTS idx_team_members_user ON team_members(user_id);
+    CREATE INDEX IF NOT EXISTS idx_team_members_email ON team_members(email);
+    CREATE INDEX IF NOT EXISTS idx_team_members_token ON team_members(token_hash);
+  `);
+  for (const col of [
+    'ALTER TABLE subscriptions ADD COLUMN team_id TEXT',
+    // First-month / first-year intro prices are granted once per account.
+    'ALTER TABLE subscriptions ADD COLUMN intro_offer_used_at DATETIME',
+  ]) {
+    try { db.exec(col); } catch { /* already exists */ }
+  }
+
   // Migrate: normalize the legacy 'ultra' plan key to its concrete tier so
   // pricing lookups never depend on the PLANS.ultra alias.
   db.prepare("UPDATE subscriptions SET plan = 'ultra1' WHERE plan = 'ultra'").run();

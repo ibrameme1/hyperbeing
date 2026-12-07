@@ -518,6 +518,17 @@ router.post('/refresh', (req, res) => {
 router.delete('/account', authenticateToken, (req, res) => {
   const db = getDb();
   const user = db.prepare('SELECT name, email FROM users WHERE id = ?').get(req.user.id);
+  // A team owner's account carries the team's Stripe subscription: deleting it
+  // would leave everyone's seats billed with no one able to manage them.
+  const ownedTeam = db.prepare("SELECT id FROM teams WHERE owner_user_id = ? AND status != 'cancelled'").get(req.user.id);
+  if (ownedTeam) {
+    return res.status(409).json({ error: 'You own a team. Cancel the team subscription in billing first, then delete your account.' });
+  }
+  // A member's seat frees up (the row's user_id would be nulled by the FK and
+  // keep holding the seat otherwise).
+  db.prepare(
+    "UPDATE team_members SET status = 'left', ended_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE user_id = ? AND status IN ('active','suspended','invited')"
+  ).run(req.user.id);
   db.prepare('DELETE FROM users WHERE id = ?').run(req.user.id);
   if (user?.email) sendAccountDeleted(user.name, user.email);
   res.json({ message: 'Account deleted' });

@@ -44,7 +44,8 @@ export default function usePlanCheckout() {
     if (planKey === currentPlan && !sub?.pending_plan) return;
     setLoading(planKey);
     setNotice(null);
-    const billing = annual ? 'annual' : 'monthly';
+    // Basic is monthly-only; the annual toggle doesn't apply to it.
+    const billing = annual && planKey !== 'basic' ? 'annual' : 'monthly';
     capture('checkout_started', { plan: planKey, billing, current_plan: currentPlan, surface: 'landing' });
 
     let data;
@@ -94,5 +95,43 @@ export default function usePlanCheckout() {
     }
   }
 
-  return { user, sub, currentPlan, loading, notice, setNotice, downgrade, setDowngrade, subscribe, manage };
+  // Business plans: Stripe Checkout with quantity = seats. A personal paid
+  // plan has to end for the buyer to take the owner seat, so the server asks
+  // first (409 PERSONAL_PLAN_ACTIVE) and we confirm before retrying.
+  async function startTeam(plan, { annual, seats }) {
+    if (!user) { navigate('/login?mode=signup'); return; }
+    setLoading(`team:${plan}`);
+    setNotice(null);
+    const billing = annual ? 'annual' : 'monthly';
+    capture('checkout_started', { plan, billing, seats, current_plan: currentPlan, surface: 'landing' });
+    const post = (extra = {}) => api.post('/teams/checkout', { plan, billing, seats, ...extra });
+    try {
+      let data;
+      try {
+        ({ data } = await post());
+      } catch (err) {
+        const body = err.response?.data;
+        if (body?.code === 'PERSONAL_PLAN_ACTIVE'
+          && window.confirm(`${body.error}\n\nContinue to checkout?`)) {
+          ({ data } = await post({ replace_personal: true }));
+        } else if (body?.code === 'ALREADY_ON_TEAM') {
+          navigate('/team');
+          return;
+        } else if (body?.code === 'PERSONAL_PLAN_ACTIVE') {
+          setLoading(null);
+          return;
+        } else {
+          throw err;
+        }
+      }
+      window.location.href = data.url;
+    } catch (err) {
+      setNotice({ tone: 'error', text: err.response?.data?.error || 'Could not start checkout. Please try again.' });
+      setLoading(null);
+    }
+  }
+
+  const openTeam = () => navigate('/team');
+
+  return { user, sub, currentPlan, loading, notice, setNotice, downgrade, setDowngrade, subscribe, manage, startTeam, openTeam };
 }

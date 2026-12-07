@@ -6,6 +6,7 @@ import usePlanCheckout, { PLAN_RANK, formatPlanDate } from '../hooks/usePlanChec
 import {
   thumb, full, SLIDE_ALT, ALL, WALL, CASE, RANGE, STUDIO_SLIDES, RAMBLE,
   PLANS, ULTRA_TIERS, ULTRA_FEATURES, FAQ, CREDITS_PER_DECK, FREE_CREDITS,
+  BUSINESS_PLANS, ENTERPRISE_FEATURES, SALES_EMAIL,
 } from './landingData';
 import { useSeo } from '../seo';
 import './landing.css';
@@ -121,6 +122,9 @@ export default function Homepage() {
   const [rangeKey, setRangeKey] = useState(Object.keys(RANGE)[0]);
   const [annual, setAnnual] = useState(true);
   const [ultraTier, setUltraTier] = useState(0);
+  // Pricing audience: personal plans or per-seat business plans.
+  const [audience, setAudience] = useState('individual');
+  const [seats, setSeats] = useState(() => Object.fromEntries(BUSINESS_PLANS.map((p) => [p.key, p.defaultSeats])));
   const [lightbox, setLightbox] = useState(null); // { list, i }
   const [copied, setCopied] = useState('');
   const checkout = usePlanCheckout();
@@ -414,23 +418,71 @@ export default function Homepage() {
   }, [menuOpen]);
 
   const copyMail = async () => {
-    try { await navigator.clipboard.writeText('team@hyperbeing.co'); setCopied('Copied'); } catch { setCopied('Select it'); }
+    try { await navigator.clipboard.writeText(SALES_EMAIL); setCopied('Copied'); } catch { setCopied('Select it'); }
     setTimeout(() => setCopied(''), 1800);
   };
 
   const ultra = ULTRA_TIERS[ultraTier];
   const ultraPct = (ultraTier / (ULTRA_TIERS.length - 1)) * 100;
-  const priceBlock = (monthly, discount) => (
-    <div>
-      <div className="price">
-        <b className="amt">${annual ? annualPrice(monthly, discount) : monthly}</b>
-        {annual && <s className="was">${monthly}</s>}
-        <span>/month</span>
-        {annual && <span className="off">{Math.round(discount * 100)}% OFF</span>}
+  // Discounts get their own colour (Cantaloupe pill, Midnight text: 7.9:1) so
+  // they don't blend into the blue UI. Savings are first-month / first-year
+  // facts; renewal prices are shown at checkout, not here.
+  const priceBlock = (monthly, discount, monthlyOnly = false) => {
+    const onAnnual = annual && !monthlyOnly && discount > 0;
+    const yr1 = annualPrice(monthly, discount);
+    return (
+      <div>
+        <div className="price">
+          <b className="amt">${onAnnual ? yr1 : monthly}</b>
+          {onAnnual && <s className="was">${monthly}</s>}
+          <span>/month</span>
+          {onAnnual && <span className="deal">Save {Math.round(discount * 100)}%</span>}
+        </div>
+        <div className="billed">
+          {monthlyOnly ? 'Billed monthly · monthly plan only' : onAnnual ? `Billed $${fmt(yr1 * 12)}/year` : 'Billed monthly'}
+          {onAnnual && <span className="save-amt">Save ${fmt((monthly - yr1) * 12)}/yr</span>}
+        </div>
       </div>
-      <div className="billed">{annual ? `Billed $${fmt(annualPrice(monthly, discount) * 12)}/year` : 'Billed monthly'}</div>
-    </div>
-  );
+    );
+  };
+
+  const bizPrice = (p) => (annual ? p.annual : p.monthly);
+  const bizBlock = (p) => {
+    const n = seats[p.key];
+    const price = bizPrice(p);
+    const pct = Math.round((1 - price / p.list) * 100);
+    const months = annual ? 12 : 1;
+    return (
+      <div>
+        <div className="price">
+          <b className="amt">${price}</b>
+          <s className="was">${p.list}</s>
+          <span>/seat/month</span>
+          <span className="deal">Save {pct}%</span>
+        </div>
+        <div className="billed">
+          {annual ? `Billed $${fmt(price * n * 12)}/year for ${n} seats` : `$${fmt(price * n)} for ${n} seats, billed monthly`}
+          <span className="save-amt">Save ${fmt((p.list - price) * n * months)}{annual ? '/yr' : ''}</span>
+        </div>
+      </div>
+    );
+  };
+  const setSeatCount = (p, v) => {
+    const n = Math.round(Number(v));
+    if (!Number.isFinite(n)) return;
+    setSeats((s) => ({ ...s, [p.key]: Math.min(500, Math.max(p.minSeats, n)) }));
+  };
+  const maxSave = audience === 'business'
+    ? Math.max(...BUSINESS_PLANS.map((p) => Math.round((1 - p.annual / p.list) * 100)))
+    : Math.max(...ULTRA_TIERS.map((t) => Math.round(t.annualDiscount * 100)), ...PLANS.map((p) => Math.round(p.discount * 100)));
+
+  const bizCta = (p) => {
+    const { user: signedIn, sub, loading } = checkout;
+    if (!signedIn) return { label: `Choose ${p.name}`, onClick: () => checkout.startTeam(p.key, { annual, seats: seats[p.key] }), primary: !!p.popular };
+    if (sub?.team_role) return { label: 'Manage your team', onClick: checkout.openTeam, note: 'Your account already has a team seat' };
+    const busy = loading === `team:${p.key}`;
+    return { label: `Start ${p.name}`, onClick: () => checkout.startTeam(p.key, { annual, seats: seats[p.key] }), primary: !!p.popular, busy };
+  };
 
   // What each plan's button does for this visitor: sign up, buy, upgrade,
   // downgrade, or manage (plus the pending-downgrade states the old /pricing
@@ -441,6 +493,7 @@ export default function Homepage() {
     const portalBusy = loading === 'portal'; // only the Manage buttons wait on the portal
     const go = () => checkout.subscribe(key, { annual, ultraTier });
     if (!signedIn) return { label: `Choose ${name}`, onClick: go, primary: key === 'pro' };
+    if (sub?.team_role) return { label: 'Manage your team', onClick: checkout.openTeam, note: 'Your account has a team seat' };
     const isCurrent = key === 'ultra' ? currentPlan.startsWith('ultra') : currentPlan === key;
     const pending = sub?.pending_plan;
     const end = formatPlanDate(sub?.current_period_end);
@@ -456,8 +509,8 @@ export default function Homepage() {
     const up = (PLAN_RANK[key] ?? 0) > (PLAN_RANK[currentPlan] ?? 0);
     return { label: `${up ? 'Upgrade to' : 'Downgrade to'} ${name}`, onClick: go, primary: up, busy };
   };
-  const PlanButton = ({ k, name }) => {
-    const c = planCta(k, name);
+  const PlanButton = ({ k, name, cta }) => {
+    const c = cta || planCta(k, name);
     return (
       <>
         <button type="button" className={'btn ' + (c.primary ? 'btn-primary' : 'btn-ghost')} onClick={c.onClick} disabled={c.busy} aria-busy={c.busy || undefined}>
@@ -762,12 +815,18 @@ export default function Homepage() {
             <div className="sec-head rv">
               <span className="eyebrow">Pricing</span>
               <h2 id="pr-h">Pick your plan. <em>Start creating.</em></h2>
-              <p className="lede">Six plans, from your first deck to agency scale. Every plan includes AI image generation, PowerPoint and PDF export and Nova's full art-direction engine.</p>
+              <p className="lede">Plans for one person or a whole team. Every plan includes AI image generation, PowerPoint and PDF export and Nova's full art-direction engine.</p>
             </div>
-            <div className="bill" role="group" aria-label="Billing period">
-              <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Monthly</button>
-              <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Annual</button>
-              <span className="save prism-text">save up to 30%</span>
+            <div className="pr-ctrl">
+              <div className="bill aud" role="group" aria-label="Who is it for">
+                <button type="button" aria-pressed={audience === 'individual'} onClick={() => setAudience('individual')}>Individual</button>
+                <button type="button" aria-pressed={audience === 'business'} onClick={() => setAudience('business')}>Business</button>
+              </div>
+              <div className="bill" role="group" aria-label="Billing period">
+                <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Monthly</button>
+                <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Annual</button>
+                <span className="deal">Save up to {maxSave}%</span>
+              </div>
             </div>
             {checkout.notice && (
               <p className={'plan-notice ' + checkout.notice.tone} role={checkout.notice.tone === 'error' ? 'alert' : 'status'}>
@@ -775,52 +834,96 @@ export default function Homepage() {
                 <button type="button" aria-label="Dismiss" onClick={() => checkout.setNotice(null)}>×</button>
               </p>
             )}
-            <div className="plans">
-              {PLANS.map((p) => (
-                <div key={p.key} className={'plan-c' + (p.popular ? ' pop' : '')} data-plan={p.key}>
-                  {p.popular && <span className="badge">Most popular</span>}
-                  <div><h3>{p.name}</h3><p className="for">{p.for}</p></div>
-                  {priceBlock(p.monthly, p.discount)}
-                  <div className="credits">✦ {fmt(p.credits)} credits / month</div>
-                  <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
-                  <div className="decks">About {Math.floor(p.credits / CREDITS_PER_DECK)} five-slide decks a month</div>
-                  <PlanButton k={p.key} name={p.name} />
-                </div>
-              ))}
-              <div className="plan-c ultra" data-plan="ultra">
-                <span className="badge alt">Best value</span>
-                <div><h3>Ultra <span className="tier">Ultra {ultraTier + 1}</span></h3><p className="for">For power users and agencies. Pick your credit level.</p></div>
-                {priceBlock(ultra.price, ultra.annualDiscount)}
-                {/* Same credit slider as the pricing page, restyled for the dark stage. */}
-                <div className="ultra-slide">
-                  <div className="ucount">
-                    <label htmlFor="ultra-credits" className="lbl">Credits per month</label>
-                    <b>{fmt(ultra.credits)}</b>
+            {audience === 'individual' ? (
+              <>
+                <div className="plans">
+                  {PLANS.map((p) => (
+                    <div key={p.key} className={'plan-c' + (p.popular ? ' pop' : '')} data-plan={p.key}>
+                      {p.popular && <span className="badge">Most popular</span>}
+                      <div><h3>{p.name}</h3><p className="for">{p.for}</p></div>
+                      {priceBlock(p.monthly, p.discount, p.monthlyOnly)}
+                      <div className="credits">✦ {fmt(p.credits)} credits / month</div>
+                      <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+                      <div className="decks">About {Math.floor(p.credits / CREDITS_PER_DECK)} five-slide decks a month</div>
+                      <PlanButton k={p.key} name={p.name} />
+                    </div>
+                  ))}
+                  <div className="plan-c ultra" data-plan="ultra">
+                    <span className="badge alt">Best value</span>
+                    <div><h3>Ultra <span className="tier">Ultra {ultraTier + 1}</span></h3><p className="for">For power users. Pick your credit level.</p></div>
+                    {priceBlock(ultra.price, ultra.annualDiscount)}
+                    {/* Same credit slider as the pricing page, restyled for the dark stage. */}
+                    <div className="ultra-slide">
+                      <div className="ucount">
+                        <label htmlFor="ultra-credits" className="lbl">Credits per month</label>
+                        <b>{fmt(ultra.credits)}</b>
+                      </div>
+                      <input
+                        id="ultra-credits" type="range" min={0} max={ULTRA_TIERS.length - 1} step={1}
+                        value={ultraTier} onChange={(e) => setUltraTier(Number(e.target.value))}
+                        aria-valuetext={`Ultra ${ultraTier + 1}, ${fmt(ultra.credits)} credits`}
+                        style={{ '--fill': ultraPct + '%' }}
+                      />
+                      <div className="ticks">
+                        {ULTRA_TIERS.map((t, idx) => (
+                          <button key={t.credits} type="button" className={idx === ultraTier ? 'on' : ''} onClick={() => setUltraTier(idx)}>
+                            Ultra {idx + 1}
+                          </button>
+                        ))}
+                      </div>
+                      <p className="hint">{Math.round(ultra.annualDiscount * 100)}% off on annual. More credits, bigger discount.</p>
+                    </div>
+                    <ul>{ULTRA_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
+                    <div className="decks">About {Math.floor(ultra.credits / CREDITS_PER_DECK)} five-slide decks a month</div>
+                    <PlanButton k="ultra" name={`Ultra ${ultraTier + 1}`} />
                   </div>
-                  <input
-                    id="ultra-credits" type="range" min={0} max={ULTRA_TIERS.length - 1} step={1}
-                    value={ultraTier} onChange={(e) => setUltraTier(Number(e.target.value))}
-                    aria-valuetext={`Ultra ${ultraTier + 1}, ${fmt(ultra.credits)} credits`}
-                    style={{ '--fill': ultraPct + '%' }}
-                  />
-                  <div className="ticks">
-                    {ULTRA_TIERS.map((t, idx) => (
-                      <button key={t.credits} type="button" className={idx === ultraTier ? 'on' : ''} onClick={() => setUltraTier(idx)}>
-                        Ultra {idx + 1}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="hint">{Math.round(ultra.annualDiscount * 100)}% off on annual. More credits, bigger discount.</p>
                 </div>
-                <ul>{ULTRA_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
-                <div className="decks">About {Math.floor(ultra.credits / CREDITS_PER_DECK)} five-slide decks a month</div>
-                <PlanButton k="ultra" name={`Ultra ${ultraTier + 1}`} />
+                <div className="ent">
+                  <p><b>Buying for a team?</b> Per-seat plans with their own logins, invites and one invoice for everyone.</p>
+                  <button type="button" className="btn btn-ghost" onClick={() => setAudience('business')}>See Business plans <span className="arr">→</span></button>
+                </div>
+              </>
+            ) : (
+              <div className="plans biz">
+                {BUSINESS_PLANS.map((p) => (
+                  <div key={p.key} className={'plan-c' + (p.popular ? ' pop' : '')} data-plan={p.key}>
+                    {p.popular && <span className="badge">Most popular</span>}
+                    <div><h3>{p.name}</h3><p className="for">{p.for}</p></div>
+                    {bizBlock(p)}
+                    <div className="seats">
+                      <label className="lbl" htmlFor={`seats-${p.key}`}>Seats</label>
+                      <div className="stepper">
+                        <button type="button" aria-label={`Remove a ${p.name} seat`} onClick={() => setSeatCount(p, seats[p.key] - 1)} disabled={seats[p.key] <= p.minSeats}>−</button>
+                        <input
+                          id={`seats-${p.key}`} type="number" inputMode="numeric" min={p.minSeats} max={500}
+                          value={seats[p.key]} onChange={(e) => setSeatCount(p, e.target.value)}
+                        />
+                        <button type="button" aria-label={`Add a ${p.name} seat`} onClick={() => setSeatCount(p, seats[p.key] + 1)} disabled={seats[p.key] >= 500}>+</button>
+                      </div>
+                      <span className="hint">Minimum {p.minSeats} seats</span>
+                    </div>
+                    <div className="credits">✦ {fmt(p.credits)} credits / seat / month</div>
+                    <ul>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+                    <div className="decks">About {Math.floor(p.credits / CREDITS_PER_DECK)} five-slide decks per person a month</div>
+                    <PlanButton k={p.key} name={p.name} cta={bizCta(p)} />
+                  </div>
+                ))}
+                <div className="plan-c ent-c" data-plan="enterprise">
+                  <div><h3>Enterprise</h3><p className="for">For organizations with custom needs</p></div>
+                  <div>
+                    <div className="price"><b className="amt">Custom</b></div>
+                    <div className="billed">Tailored to you</div>
+                  </div>
+                  <ul>{ENTERPRISE_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>
+                  <div className="decks">Volume pricing for large teams</div>
+                  <div className="ent-btns">
+                    <a className="btn btn-primary" href={`mailto:${SALES_EMAIL}?subject=${encodeURIComponent('HyperBeing Enterprise')}`}>Contact sales <span className="arr">→</span></a>
+                    <a className="btn btn-ghost" href="#faq">Learn more</a>
+                  </div>
+                  <div className="mail"><code>{SALES_EMAIL}</code><button type="button" className="copybtn" onClick={copyMail}>{copied || 'Copy'}</button></div>
+                </div>
               </div>
-            </div>
-            <div className="ent rv">
-              <p><b>Need a plan for your team?</b> Custom credit volumes, shared workspaces, priority onboarding, SLA support and flexible billing.</p>
-              <div className="mail"><code>team@hyperbeing.co</code><button type="button" className="copybtn" onClick={copyMail}>{copied || 'Copy'}</button></div>
-            </div>
+            )}
             <p className="free">New accounts get <b>{FREE_CREDITS} free credits</b>. No card required.</p>
           </div>
         </section>

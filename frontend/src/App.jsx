@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -18,6 +19,8 @@ import Homepage from './pages/Homepage';
 import ServicePage from './pages/ServicePage';
 import AnalyticsDashboard from './pages/AnalyticsDashboard';
 import Profile from './pages/Profile';
+import TeamPage from './pages/TeamPage';
+import TeamJoin, { INVITE_KEY } from './pages/TeamJoin';
 import CookieConsent from './components/CookieConsent';
 
 function ProtectedRoute({ children }) {
@@ -32,6 +35,27 @@ function PublicRoute({ children }) {
   return user ? <Navigate to="/dashboard" replace /> : children;
 }
 
+// An invitee who opened their invite link signed out comes back to it once
+// they've signed in or signed up (TeamJoin remembers the token).
+function PendingInviteRedirect() {
+  const { user } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!user || location.pathname === '/team/join' || location.pathname === '/auth/callback') return;
+    let token = null;
+    try { token = localStorage.getItem(INVITE_KEY); } catch { /* private mode */ }
+    // Once per token per tab, so a declined or wrong-account invite never traps navigation.
+    if (!token) return;
+    try {
+      if (sessionStorage.getItem('hb_invite_redirected') === token) return;
+      sessionStorage.setItem('hb_invite_redirected', token);
+    } catch { /* private mode */ }
+    navigate(`/team/join?token=${encodeURIComponent(token)}`, { replace: true });
+  }, [user, location.pathname, navigate]);
+  return null;
+}
+
 function wrap(element) {
   return <ErrorBoundary>{element}</ErrorBoundary>;
 }
@@ -40,6 +64,7 @@ export default function App() {
   return (
     <ThemeProvider>
     <AuthProvider>
+      <PendingInviteRedirect />
       <Routes>
         <Route path="/" element={wrap(<Homepage />)} />
         <Route path="/login" element={<PublicRoute>{wrap(<Login />)}</PublicRoute>} />
@@ -58,6 +83,8 @@ export default function App() {
         <Route path="/privacy" element={wrap(<Privacy />)} />
         <Route path="/analytics" element={<ProtectedRoute>{wrap(<AnalyticsDashboard />)}</ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute>{wrap(<Profile />)}</ProtectedRoute>} />
+        <Route path="/team" element={<ProtectedRoute>{wrap(<TeamPage />)}</ProtectedRoute>} />
+        <Route path="/team/join" element={wrap(<TeamJoin />)} />
       </Routes>
       <CookieConsent />
       <Analytics />

@@ -19,6 +19,8 @@ function PlanBadge({ plan }) {
     ultra2: { bg: 'rgba(251,191,36,0.15)',  color: '#FCD34D', label: 'Ultra 2' },
     ultra3: { bg: 'rgba(251,191,36,0.15)',  color: '#FCD34D', label: 'Ultra 3' },
     ultra4: { bg: 'rgba(251,191,36,0.15)',  color: '#FCD34D', label: 'Ultra 4' },
+    team:   { bg: 'rgba(2,151,222,0.15)',   color: '#A9DDF7', label: 'Team' },
+    scale:  { bg: 'rgba(2,151,222,0.15)',   color: '#A9DDF7', label: 'Scale' },
   };
   const s = styles[plan] || styles.free;
   return (

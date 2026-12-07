@@ -30,14 +30,26 @@ export function isAdmin(userId) {
   return user && ADMIN_EMAILS.has(user.email?.toLowerCase());
 }
 
+// Prices in USD per month (per SEAT for business plans):
+//   price                 list monthly price = what the Stripe monthly Price charges
+//   firstMonthPrice       what the FIRST monthly invoice costs (intro coupon covers the gap)
+//   annualPrice           monthly equivalent of the FIRST annual year (null = no annual billing)
+//   annualRenewalMonthly  monthly equivalent of every later year = the Stripe annual Price / 12
+// The Stripe Prices hold the RENEWAL amounts; the intro discount is a one-time
+// coupon added at checkout (services/stripePricing.js), and checkout refuses a
+// configured Price whose amount doesn't match these numbers.
 export const PLANS = {
-  free:   { name: 'Free',   price: 0,   annualPrice: 0,   credits: PLAN_CREDITS.free,   tokenLimit:   500_000, priceId: null, annualPriceId: null },
-  basic:  { name: 'Basic',  price: 25,  annualPrice: 20,  credits: PLAN_CREDITS.basic,  tokenLimit:  5_000_000, priceId: process.env.STRIPE_BASIC_PRICE_ID, annualPriceId: process.env.STRIPE_BASIC_ANNUAL_PRICE_ID },
-  pro:    { name: 'Pro',    price: 65,  annualPrice: 52,  credits: PLAN_CREDITS.pro,    tokenLimit: 20_000_000, priceId: process.env.STRIPE_PRO_PRICE_ID,   annualPriceId: process.env.STRIPE_PRO_ANNUAL_PRICE_ID },
-  ultra1: { name: 'Ultra 1', price: 149, annualPrice: 116, credits: PLAN_CREDITS.ultra1, tokenLimit: 100_000_000, priceId: process.env.STRIPE_ULTRA_T1_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T1_ANNUAL_PRICE_ID },
-  ultra2: { name: 'Ultra 2', price: 209, annualPrice: 157, credits: PLAN_CREDITS.ultra2, tokenLimit: 140_000_000, priceId: process.env.STRIPE_ULTRA_T2_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T2_ANNUAL_PRICE_ID },
-  ultra3: { name: 'Ultra 3', price: 269, annualPrice: 194, credits: PLAN_CREDITS.ultra3, tokenLimit: 180_000_000, priceId: process.env.STRIPE_ULTRA_T3_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T3_ANNUAL_PRICE_ID },
-  ultra4: { name: 'Ultra 4', price: 299, annualPrice: 209, credits: PLAN_CREDITS.ultra4, tokenLimit: 200_000_000, priceId: process.env.STRIPE_ULTRA_T4_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T4_ANNUAL_PRICE_ID },
+  free:   { name: 'Free',   price: 0,   firstMonthPrice: 0,   annualPrice: 0,    annualRenewalMonthly: 0,   credits: PLAN_CREDITS.free,   tokenLimit:   500_000, priceId: null, annualPriceId: null },
+  basic:  { name: 'Basic',  price: 25,  firstMonthPrice: 25,  annualPrice: null, annualRenewalMonthly: null, credits: PLAN_CREDITS.basic,  tokenLimit:  5_000_000, priceId: process.env.STRIPE_BASIC_PRICE_ID, annualPriceId: null },
+  pro:    { name: 'Pro',    price: 65,  firstMonthPrice: 65,  annualPrice: 52,   annualRenewalMonthly: 65,  credits: PLAN_CREDITS.pro,    tokenLimit: 20_000_000, priceId: process.env.STRIPE_PRO_PRICE_ID,   annualPriceId: process.env.STRIPE_PRO_ANNUAL_PRICE_ID },
+  ultra1: { name: 'Ultra 1', price: 149, firstMonthPrice: 149, annualPrice: 116, annualRenewalMonthly: 149, credits: PLAN_CREDITS.ultra1, tokenLimit: 100_000_000, priceId: process.env.STRIPE_ULTRA_T1_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T1_ANNUAL_PRICE_ID },
+  ultra2: { name: 'Ultra 2', price: 209, firstMonthPrice: 209, annualPrice: 157, annualRenewalMonthly: 209, credits: PLAN_CREDITS.ultra2, tokenLimit: 140_000_000, priceId: process.env.STRIPE_ULTRA_T2_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T2_ANNUAL_PRICE_ID },
+  ultra3: { name: 'Ultra 3', price: 269, firstMonthPrice: 269, annualPrice: 194, annualRenewalMonthly: 269, credits: PLAN_CREDITS.ultra3, tokenLimit: 180_000_000, priceId: process.env.STRIPE_ULTRA_T3_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T3_ANNUAL_PRICE_ID },
+  ultra4: { name: 'Ultra 4', price: 299, firstMonthPrice: 299, annualPrice: 209, annualRenewalMonthly: 299, credits: PLAN_CREDITS.ultra4, tokenLimit: 200_000_000, priceId: process.env.STRIPE_ULTRA_T4_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T4_ANNUAL_PRICE_ID },
+  // Business plans, per seat. Monthly: $60 first month, then $79 / $215.
+  // Annual: $45 / $80 a month for the first year, then $60 / $120 a month.
+  team:   { name: 'Team',   price: 79,  firstMonthPrice: 60,  annualPrice: 45,   annualRenewalMonthly: 60,  credits: PLAN_CREDITS.team,   tokenLimit: 20_000_000, perSeat: true, priceId: process.env.STRIPE_TEAM_PRICE_ID,  annualPriceId: process.env.STRIPE_TEAM_ANNUAL_PRICE_ID },
+  scale:  { name: 'Scale',  price: 215, firstMonthPrice: 120, annualPrice: 80,   annualRenewalMonthly: 120, credits: PLAN_CREDITS.scale,  tokenLimit: 40_000_000, perSeat: true, priceId: process.env.STRIPE_SCALE_PRICE_ID, annualPriceId: process.env.STRIPE_SCALE_ANNUAL_PRICE_ID },
 };
 
 // Legacy alias — old subscription rows may still have plan === 'ultra'
@@ -430,4 +442,72 @@ export function getCreditsInfo(userId) {
     edit_tier_threshold: getEditTierThreshold(sub.plan),
     transactions,
   };
+}
+
+// ── Team seats ────────────────────────────────────────────────────────────────
+// A business seat is a per-person allocation on the member's OWN subscriptions
+// row (plan = team/scale, team_id set). Same ledger + exact-allocation rules as
+// a monthly reset; the team's Stripe subscription lives on the `teams` row,
+// never on the member's row (so the personal webhook paths never touch it).
+
+// Give `userId` a seat: plan + team_id + the plan's full allocation, next reset
+// in 30 days (or `nextResetDate`). Overwrites whatever balance they had: free
+// credits don't stack on top of a seat.
+export function grantTeamSeat(userId, teamId, planKey, description, nextResetDate = null) {
+  const db = getDb();
+  const plan = PLANS[planKey];
+  if (!plan?.perSeat) throw new Error(`not a business plan: ${planKey}`);
+  const resetDate = nextResetDate || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+  const txn = db.transaction(() => {
+    const sub = getOrCreateSubscription(userId);
+    db.prepare(
+      `UPDATE subscriptions
+       SET plan = ?, team_id = ?, status = 'active', credits_remaining = ?, credits_total = ?, tokens_used = 0,
+           edits_this_month = 0, pending_plan = NULL, credits_reset_date = ?, updated_at = CURRENT_TIMESTAMP
+       WHERE user_id = ?`
+    ).run(planKey, teamId, plan.credits, plan.credits, resetDate, userId);
+    writeLedgerEntry(db, {
+      userId, amount: plan.credits - sub.credits_remaining, balanceAfter: plan.credits, creditsBefore: sub.credits_remaining,
+      type: 'team_seat_granted', description, editsThisMonthBefore: sub.edits_this_month,
+      metadata: { teamId, plan: planKey },
+    });
+  });
+  txn();
+}
+
+// Take a seat away (removed, left, team cancelled, or payment lapsed). The
+// seat's credits belong to the team, so the balance goes to 0 and the account
+// drops to the free plan with no scheduled reset. `keepTeamId` is for a
+// suspension: the member is still on the team and gets the seat back when the
+// team pays.
+export function revokeTeamSeat(userId, description, { keepTeamId = null } = {}) {
+  const db = getDb();
+  const txn = db.transaction(() => {
+    const sub = db.prepare('SELECT * FROM subscriptions WHERE user_id = ?').get(userId);
+    if (!sub) return;
+    db.prepare(
+      `UPDATE subscriptions
+       SET plan = 'free', team_id = ?, credits_remaining = 0, credits_total = 0, pending_plan = NULL,
+           credits_reset_date = NULL, updated_at = CURRENT_TIMESTAMP
+       WHERE user_id = ?`
+    ).run(keepTeamId, userId);
+    writeLedgerEntry(db, {
+      userId, amount: -sub.credits_remaining, balanceAfter: 0, creditsBefore: sub.credits_remaining,
+      type: 'team_seat_revoked', description, editsThisMonthBefore: sub.edits_this_month,
+      metadata: { teamId: sub.team_id },
+    });
+  });
+  txn();
+}
+
+// Stamp the one-time intro offer as used (first month / first year price).
+export function markIntroOfferUsed(userId) {
+  getOrCreateSubscription(userId);
+  getDb().prepare(
+    'UPDATE subscriptions SET intro_offer_used_at = COALESCE(intro_offer_used_at, CURRENT_TIMESTAMP) WHERE user_id = ?'
+  ).run(userId);
+}
+
+export function introOfferAvailable(userId) {
+  return !getOrCreateSubscription(userId).intro_offer_used_at;
 }

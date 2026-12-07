@@ -148,7 +148,7 @@ export async function sendPasswordResetCode(name, email, code) {
 
 // ── 2. Purchase confirmation ──────────────────────────────────────────────────
 
-export async function sendPurchaseConfirmation(name, email, planName, credits) {
+export async function sendPurchaseConfirmation(name, email, planName, credits, renewalNote = null) {
   const html = base(`
     <p style="margin:0 0 4px;font-size:13px;color:#16a34a;font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Payment confirmed ✅</p>
     <h1 style="margin:0 0 16px;font-size:26px;font-weight:800;color:#18181b;line-height:1.2;">You're on ${planName} now.</h1>
@@ -165,6 +165,7 @@ export async function sendPurchaseConfirmation(name, email, planName, credits) {
         <td style="font-size:13px;color:#18181b;font-weight:700;text-align:right;padding-top:8px;">${credits}</td>
       </tr>
     </table>
+    ${renewalNote ? `<p style="margin:20px 0 0;font-size:13px;color:#71717a;line-height:1.6;">${escapeHtml(renewalNote)}</p>` : ''}
     ${btn('Start creating →', appUrl())}
     ${divider()}
     <p style="margin:0;font-size:13px;color:#a1a1aa;">Manage your billing anytime at <a href="${appUrl()}/billing" style="color:#7c3aed;">hyperbeing.co/billing</a></p>
@@ -327,4 +328,109 @@ export async function sendAccountDeleted(name, email) {
     </p>
   `);
   await send(email, 'Your HyperBeing account has been deleted', html);
+}
+
+// ── Teams (business plans) ────────────────────────────────────────────────────
+// Every team email names the team and who runs it, so a member always knows
+// whose account a seat belongs to.
+
+function teamEmail(kicker, kickerColor, title, body, cta) {
+  return base(`
+    <p style="margin:0 0 4px;font-size:13px;color:${kickerColor};font-weight:600;text-transform:uppercase;letter-spacing:.5px;">${kicker}</p>
+    <h1 style="margin:0 0 16px;font-size:26px;font-weight:800;color:#18181b;line-height:1.2;">${title}</h1>
+    ${body.map((p) => `<p style="margin:0 0 16px;font-size:15px;color:#52525b;line-height:1.6;">${p}</p>`).join('')}
+    ${cta ? btn(cta[0], cta[1]) : ''}
+    ${divider()}
+    <p style="margin:0;font-size:13px;color:#a1a1aa;">Questions? Reply to this email and we'll help.</p>
+  `);
+}
+
+export async function sendTeamInvite(email, { inviterName, teamName, planName, credits, joinUrl }) {
+  const html = teamEmail('You\'re invited 👋', '#7c3aed',
+    `Join ${escapeHtml(teamName)} on HyperBeing`,
+    [
+      `<strong style="color:#18181b;">${escapeHtml(inviterName)}</strong> added you to their team on the <strong style="color:#18181b;">${escapeHtml(planName)}</strong> plan. Your seat comes with <strong style="color:#18181b;">${Number(credits).toLocaleString('en-US')} credits every month</strong>, your own login and your own decks.`,
+      `Accept with this email address (${escapeHtml(email)}). If you don't have a HyperBeing account yet, you can create one in a minute. The invite expires in 14 days.`,
+    ],
+    ['Accept invite →', joinUrl]);
+  await send(email, `${inviterName} invited you to ${teamName} on HyperBeing`, html);
+}
+
+export async function sendTeamMemberJoined(ownerName, ownerEmail, { memberName, memberEmail, teamName, seatsUsed, seats }) {
+  const html = teamEmail('New teammate ✅', '#16a34a',
+    `${escapeHtml(memberName)} joined ${escapeHtml(teamName)}`,
+    [`${escapeHtml(memberName)} (${escapeHtml(memberEmail)}) accepted your invite and now has their seat. You're using <strong style="color:#18181b;">${seatsUsed} of ${seats} seats</strong>.`],
+    ['Manage your team →', `${appUrl()}/team`]);
+  await send(ownerEmail, `${memberName} joined ${teamName}`, html);
+}
+
+export async function sendTeamMemberRemoved(memberName, memberEmail, { teamName, ownerName }) {
+  const html = teamEmail('Seat removed', '#dc2626',
+    `You're no longer on ${escapeHtml(teamName)}`,
+    [
+      `${escapeHtml(ownerName)} removed you from <strong style="color:#18181b;">${escapeHtml(teamName)}</strong>, so the team's monthly credits no longer apply to your account. Your decks are still yours.`,
+      'You can keep using HyperBeing with a personal plan whenever you like.',
+    ],
+    ['See plans →', `${appUrl()}/#pricing`]);
+  await send(memberEmail, `You were removed from ${teamName}`, html);
+}
+
+export async function sendTeamMemberLeft(ownerName, ownerEmail, { memberName, memberEmail, teamName }) {
+  const html = teamEmail('Seat freed up', '#7c3aed',
+    `${escapeHtml(memberName)} left ${escapeHtml(teamName)}`,
+    [`${escapeHtml(memberName)} (${escapeHtml(memberEmail)}) left the team. Their seat is free again: invite someone else, or lower your seat count from your team page.`],
+    ['Manage your team →', `${appUrl()}/team`]);
+  await send(ownerEmail, `${memberName} left ${teamName}`, html);
+}
+
+export async function sendTeamPaymentFailed(ownerName, ownerEmail, { teamName, planName }) {
+  const html = teamEmail('Action needed ⚠️', '#dc2626',
+    `Payment for ${escapeHtml(teamName)} didn't go through`,
+    [
+      `We couldn't charge your card for the <strong style="color:#18181b;">${escapeHtml(planName)}</strong> plan. Your team keeps access while we retry, but if the payment can't be collected, every seat is paused.`,
+      'Update your payment method to keep everyone working.',
+    ],
+    ['Update payment method →', `${appUrl()}/team`]);
+  await send(ownerEmail, `Payment failed for ${teamName}`, html);
+}
+
+export async function sendTeamPaymentIssueMember(memberName, memberEmail, { teamName, ownerName }) {
+  const html = teamEmail('Heads-up', '#d97706',
+    `There's a billing issue on ${escapeHtml(teamName)}`,
+    [`The latest payment for ${escapeHtml(teamName)} didn't go through. You still have access for now, and ${escapeHtml(ownerName)} has been asked to update the card. Nothing for you to do.`],
+    null);
+  await send(memberEmail, `Billing issue on ${teamName}`, html);
+}
+
+export async function sendTeamSeatsSuspended(name, email, { teamName, isOwner }) {
+  const html = teamEmail('Access paused', '#dc2626',
+    `${escapeHtml(teamName)} is paused`,
+    [
+      isOwner
+        ? 'We couldn\'t collect payment for your team, so every seat is paused and its credits are on hold. Pay the open invoice and everyone gets their seat back right away.'
+        : `We couldn't collect payment for ${escapeHtml(teamName)}, so your seat is paused. It comes back as soon as the team's admin pays the open invoice. Your decks are safe.`,
+    ],
+    isOwner ? ['Fix billing →', `${appUrl()}/team`] : null);
+  await send(email, `${teamName} is paused`, html);
+}
+
+export async function sendTeamSeatsRestored(name, email, { teamName }) {
+  const html = teamEmail('You\'re back ✅', '#16a34a',
+    `${escapeHtml(teamName)} is active again`,
+    ['Payment went through and your seat is active again, with a fresh monthly credit allocation.'],
+    ['Open HyperBeing →', `${appUrl()}/dashboard`]);
+  await send(email, `${teamName} is active again`, html);
+}
+
+export async function sendTeamEnded(name, email, { teamName, isOwner }) {
+  const html = teamEmail('Team plan ended', '#7c3aed',
+    `${escapeHtml(teamName)} has ended`,
+    [
+      isOwner
+        ? 'Your team subscription has ended and every seat has been released. Your decks are still in your account.'
+        : `The ${escapeHtml(teamName)} subscription has ended, so your seat has been released. Your decks are still yours.`,
+      'You can keep going with a personal plan anytime.',
+    ],
+    ['See plans →', `${appUrl()}/#pricing`]);
+  await send(email, `${teamName} has ended`, html);
 }

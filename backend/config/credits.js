@@ -18,7 +18,7 @@ export const CREDIT_COSTS = {
 // see it in the UI and every generation route refuses them (403 PLAN_REQUIRED).
 // Admins always pass. The frontend reads this via the subscription payload
 // (`can_use_design_mode`), never a copy of this list.
-export const DESIGN_MODE_PLANS = ['pro', 'ultra1', 'ultra2', 'ultra3', 'ultra4'];
+export const DESIGN_MODE_PLANS = ['pro', 'ultra1', 'ultra2', 'ultra3', 'ultra4', 'team', 'scale'];
 export const DESIGN_MODE_MIN_PLAN = 'pro';
 
 export function canUseDesignMode(planKey) {
@@ -42,6 +42,8 @@ export const EDIT_TIER_THRESHOLDS = {
   ultra2: 300,
   ultra3: 400,
   ultra4: 450,
+  team:   80,
+  scale:  200,
 };
 
 // Monthly credit allocation per plan.
@@ -53,7 +55,28 @@ export const PLAN_CREDITS = {
   ultra2: 11200,
   ultra3: 14400,
   ultra4: 16000,
+  // Business plans: credits PER SEAT. Every member of a team has their own
+  // balance (one seat = one person = one allocation), never a shared pool.
+  // Margin check at the cheapest revenue per credit (first annual year):
+  // Team $45 / 3,000 = $0.0150, Scale $80 / 6,000 = $0.0133, both above the
+  // $0.0131 floor the video prices below are sized against.
+  team:   3000,
+  scale:  6000,
 };
+
+// Business (per-seat) plans. Seat minimums are enforced by the checkout route,
+// the seat-change route and the pricing page (which reads these via landingData
+// copies, keep them in step). Business plans are NOT on PLAN_LADDER: the
+// ladder drives personal upsells, and a team member can't buy a personal plan
+// while they hold a seat.
+export const BUSINESS_PLANS = {
+  team:  { minSeats: 2, maxSeats: 500 },
+  scale: { minSeats: 5, maxSeats: 500 },
+};
+
+export function isBusinessPlan(planKey) {
+  return Object.prototype.hasOwnProperty.call(BUSINESS_PLANS, planKey);
+}
 
 // Ordered ladder used to walk "up" from a plan to find the cheapest plan
 // whose monthly allocation covers a given credit cost.
