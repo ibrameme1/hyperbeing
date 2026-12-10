@@ -237,8 +237,24 @@ router.post('/checkout', authMiddleware, billingLimiter,
     const db = getDb();
     const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(req.userId);
 
-    // Get or create Stripe customer
+    // Get or create Stripe customer. A stored id can belong to a different
+    // Stripe account (we moved Syscon → Zairis) or to the other mode
+    // (test/live); Stripe then answers "No such customer" and checkout
+    // fails. Verify it and mint a fresh customer when it isn't ours.
     let customerId = sub.stripe_customer_id;
+    if (customerId) {
+      try {
+        const existing = await stripe.customers.retrieve(customerId);
+        if (existing?.deleted) customerId = null;
+      } catch (stripeErr) {
+        if (stripeErr?.statusCode === 404 || stripeErr?.code === 'resource_missing') {
+          logger.warn('replacing stale stripe customer id on checkout', { userId: req.userId, customerId });
+          customerId = null;
+        } else {
+          throw stripeErr;
+        }
+      }
+    }
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email || undefined,
@@ -261,7 +277,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
 
     res.json({ url: session.url });
   } catch (err) {
-    logger.error('stripe checkout failed', { errorMessage: err.message, stack: err.stack, planKey, userId: req.userId, requestId: req.requestId });
+    logger.error('stripe checkout failed', { errorMessage: err.message, stripeCode: err?.code, stripeType: err?.type, stack: err.stack, planKey, userId: req.userId, requestId: req.requestId });
     res.status(400).json({ error: 'Could not start checkout. Please try again.' });
   }
   },
@@ -282,6 +298,12 @@ router.post('/portal', authMiddleware, async (req, res) => {
 
     res.json({ url: session.url });
   } catch (err) {
+    // Customer from another Stripe account/mode (see checkout): forget it so
+    // the next checkout creates a fresh one.
+    if (err?.statusCode === 404 || err?.code === 'resource_missing') {
+      getDb().prepare('UPDATE subscriptions SET stripe_customer_id = NULL WHERE user_id = ?').run(req.userId);
+      return res.status(400).json({ error: 'No active subscription found. Purchase a plan first to access the billing portal.' });
+    }
     logger.error('stripe portal failed', { errorMessage: err.message, userId: req.userId });
     res.status(400).json({ error: 'Could not open billing portal. Please try again.' });
   }
