@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import {
-  stripe, PLANS, ULTRA_TIERS, PLAN_LADDER, getOrCreateSubscription, resetCreditsForPlan, grantCredits, isAdmin,
+  stripe, PLANS, ULTRA_TIERS, planPriceData, PLAN_LADDER, getOrCreateSubscription, resetCreditsForPlan, grantCredits, isAdmin,
   applyPlanUpgrade, scheduleDowngrade, scheduleCancellation,
 } from '../services/stripeService.js';
 import { canUseDesignMode } from '../config/credits.js';
@@ -129,18 +129,14 @@ router.post('/checkout', authMiddleware, billingLimiter,
   async (req, res) => {
   const { planKey, billing = 'monthly', ultraTier } = req.body;
   const isAnnual = billing === 'annual';
-  let priceId;
   let actualPlanKey = planKey;
   if (planKey === 'ultra') {
     const tier = ULTRA_TIERS[ultraTier];
     if (!tier) return res.status(400).json({ error: 'Invalid Ultra tier selected.' });
     actualPlanKey = tier.planKey;
-    priceId = isAnnual ? tier.annualPriceId : tier.priceId;
-  } else {
-    priceId = isAnnual ? PLANS[planKey]?.annualPriceId : PLANS[planKey]?.priceId;
   }
   const plan = PLANS[actualPlanKey];
-  if (!plan || !priceId) return res.status(400).json({ error: 'This plan isn\'t available for purchase. Please choose a different plan or contact support.' });
+  if (!plan || !plan.price) return res.status(400).json({ error: 'This plan isn\'t available for purchase. Please choose a different plan or contact support.' });
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments are not available right now. Please contact support.' });
 
   try {
@@ -166,6 +162,11 @@ router.post('/checkout', authMiddleware, billingLimiter,
       }
       if (stripeSub) {
       const currentItemId = stripeSub.items.data[0]?.id;
+      // Inline price on the existing product (updates can't create a product).
+      const currentProduct = stripeSub.items.data[0]?.price?.product;
+      const priceData = planPriceData(actualPlanKey, isAnnual, {
+        productId: typeof currentProduct === 'string' ? currentProduct : currentProduct?.id,
+      });
 
       const isDowngrade = (PLAN_RANK[actualPlanKey] ?? 0) < (PLAN_RANK[sub.plan] ?? 0);
 
@@ -175,7 +176,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
       // applies the correct credit adjustment.)
       if (sub.pending_plan && actualPlanKey === sub.plan) {
         await stripe.subscriptions.update(sub.stripe_subscription_id, {
-          items: [{ id: currentItemId, price: priceId }],
+          items: [{ id: currentItemId, price_data: priceData }],
           proration_behavior: 'none',
           cancel_at_period_end: false,
           metadata: { userId: req.userId, planKey: actualPlanKey },
@@ -195,7 +196,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
         db.prepare('UPDATE subscriptions SET current_period_end = ? WHERE user_id = ?').run(periodEnd, req.userId);
         try {
           await stripe.subscriptions.update(sub.stripe_subscription_id, {
-            items: [{ id: currentItemId, price: priceId }],
+            items: [{ id: currentItemId, price_data: priceData }],
             proration_behavior: 'none',
             cancel_at_period_end: false,
             metadata: { userId: req.userId, planKey: actualPlanKey },
@@ -213,7 +214,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
         // not here — so the user only gets the upgrade once Stripe confirms payment.
         try {
           await stripe.subscriptions.update(sub.stripe_subscription_id, {
-            items: [{ id: currentItemId, price: priceId }],
+            items: [{ id: currentItemId, price_data: priceData }],
             proration_behavior: 'always_invoice',
             payment_behavior: 'error_if_incomplete',
             billing_cycle_anchor: 'now',
@@ -251,7 +252,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [{ price_data: planPriceData(actualPlanKey, isAnnual), quantity: 1 }],
       success_url: `${frontendUrl()}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${frontendUrl()}/pricing`,
       metadata: { userId: req.userId, planKey: actualPlanKey },

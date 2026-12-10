@@ -31,25 +31,49 @@ export function isAdmin(userId) {
 }
 
 export const PLANS = {
-  free:   { name: 'Free',   price: 0,   annualPrice: 0,   credits: PLAN_CREDITS.free,   tokenLimit:   500_000, priceId: null, annualPriceId: null },
-  basic:  { name: 'Basic',  price: 25,  annualPrice: 20,  credits: PLAN_CREDITS.basic,  tokenLimit:  5_000_000, priceId: process.env.STRIPE_BASIC_PRICE_ID, annualPriceId: process.env.STRIPE_BASIC_ANNUAL_PRICE_ID },
-  pro:    { name: 'Pro',    price: 65,  annualPrice: 52,  credits: PLAN_CREDITS.pro,    tokenLimit: 20_000_000, priceId: process.env.STRIPE_PRO_PRICE_ID,   annualPriceId: process.env.STRIPE_PRO_ANNUAL_PRICE_ID },
-  ultra1: { name: 'Ultra 1', price: 149, annualPrice: 116, credits: PLAN_CREDITS.ultra1, tokenLimit: 100_000_000, priceId: process.env.STRIPE_ULTRA_T1_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T1_ANNUAL_PRICE_ID },
-  ultra2: { name: 'Ultra 2', price: 209, annualPrice: 157, credits: PLAN_CREDITS.ultra2, tokenLimit: 140_000_000, priceId: process.env.STRIPE_ULTRA_T2_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T2_ANNUAL_PRICE_ID },
-  ultra3: { name: 'Ultra 3', price: 269, annualPrice: 194, credits: PLAN_CREDITS.ultra3, tokenLimit: 180_000_000, priceId: process.env.STRIPE_ULTRA_T3_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T3_ANNUAL_PRICE_ID },
-  ultra4: { name: 'Ultra 4', price: 299, annualPrice: 209, credits: PLAN_CREDITS.ultra4, tokenLimit: 200_000_000, priceId: process.env.STRIPE_ULTRA_T4_PRICE_ID, annualPriceId: process.env.STRIPE_ULTRA_T4_ANNUAL_PRICE_ID },
+  free:   { name: 'Free',   price: 0,   annualPrice: 0,   credits: PLAN_CREDITS.free,   tokenLimit:   500_000 },
+  basic:  { name: 'Basic',  price: 25,  annualPrice: 20,  credits: PLAN_CREDITS.basic,  tokenLimit:  5_000_000 },
+  pro:    { name: 'Pro',    price: 65,  annualPrice: 52,  credits: PLAN_CREDITS.pro,    tokenLimit: 20_000_000 },
+  ultra1: { name: 'Ultra 1', price: 149, annualPrice: 116, credits: PLAN_CREDITS.ultra1, tokenLimit: 100_000_000 },
+  ultra2: { name: 'Ultra 2', price: 209, annualPrice: 157, credits: PLAN_CREDITS.ultra2, tokenLimit: 140_000_000 },
+  ultra3: { name: 'Ultra 3', price: 269, annualPrice: 194, credits: PLAN_CREDITS.ultra3, tokenLimit: 180_000_000 },
+  ultra4: { name: 'Ultra 4', price: 299, annualPrice: 209, credits: PLAN_CREDITS.ultra4, tokenLimit: 200_000_000 },
 };
 
 // Legacy alias — old subscription rows may still have plan === 'ultra'
 PLANS.ultra = PLANS.ultra1;
 
-// Ultra tier price IDs indexed by slider position (0–3) → ultra1..ultra4
+// Ultra tiers indexed by slider position (0–3) → ultra1..ultra4
 export const ULTRA_TIERS = [
-  { planKey: 'ultra1', priceId: PLANS.ultra1.priceId, annualPriceId: PLANS.ultra1.annualPriceId },
-  { planKey: 'ultra2', priceId: PLANS.ultra2.priceId, annualPriceId: PLANS.ultra2.annualPriceId },
-  { planKey: 'ultra3', priceId: PLANS.ultra3.priceId, annualPriceId: PLANS.ultra3.annualPriceId },
-  { planKey: 'ultra4', priceId: PLANS.ultra4.priceId, annualPriceId: PLANS.ultra4.annualPriceId },
+  { planKey: 'ultra1' },
+  { planKey: 'ultra2' },
+  { planKey: 'ultra3' },
+  { planKey: 'ultra4' },
 ];
+
+// ── Dynamic pricing ───────────────────────────────────────────────────────────
+// No Stripe Products/Prices are pre-created: amounts come from PLANS and are
+// passed inline on every Checkout / subscription update, so changing a price
+// is a code change, not a dashboard change. `annualPrice` is the per-MONTH
+// price when billed annually, so the yearly charge is annualPrice * 12.
+// Checkout may create the product inline (`product_data`); a subscription
+// update cannot, so it reuses the product id of the item being replaced.
+// Managed Payments (on by default for some accounts, e.g. Zairis) rejects inline
+// products without a tax code. txcd_10103001 = SaaS, business use; override with STRIPE_TAX_CODE.
+const SAAS_TAX_CODE = 'txcd_10103001';
+export function planPriceData(planKey, annual, { productId = null } = {}) {
+  const plan = PLANS[planKey];
+  if (!plan || !plan.price) return null;
+  const unitAmount = annual ? plan.annualPrice * 12 * 100 : plan.price * 100;
+  return {
+    currency: 'usd',
+    unit_amount: unitAmount,
+    recurring: { interval: annual ? 'year' : 'month' },
+    ...(productId
+      ? { product: productId }
+      : { product_data: { name: `HyperBeing ${plan.name}${annual ? ' (annual)' : ''}`, tax_code: process.env.STRIPE_TAX_CODE || SAAS_TAX_CODE, metadata: { planKey } } }),
+  };
+}
 
 // ── Subscription helpers ──────────────────────────────────────────────────────
 
