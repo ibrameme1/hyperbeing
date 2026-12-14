@@ -147,3 +147,42 @@ export async function ensureStripeCustomer(userId, sub, user) {
   }
   return customerId;
 }
+
+// Customer-portal configuration, defined in code like the prices (no dashboard
+// setup, same in test and live). Card updates, invoices, billing details and
+// cancel-at-period-end; NO plan or quantity switching: plan changes go through
+// /billing/checkout and seat changes through /team, which keep credits in sync.
+// Found by metadata on later calls, created once otherwise.
+let portalConfigId = null;
+const PORTAL_VERSION = '1';
+export async function portalConfigurationId() {
+  if (portalConfigId) return portalConfigId;
+  try {
+    const list = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
+    const mine = list.data.find((c) => c.metadata?.hb_portal === PORTAL_VERSION);
+    if (mine) return (portalConfigId = mine.id);
+    const site = process.env.FRONTEND_URL || 'https://www.hyperbeing.co';
+    const created = await stripe.billingPortal.configurations.create({
+      name: 'HyperBeing billing',
+      metadata: { hb_portal: PORTAL_VERSION },
+      business_profile: { privacy_policy_url: `${site}/privacy`, terms_of_service_url: `${site}/terms` },
+      default_return_url: `${site}/dashboard`,
+      features: {
+        payment_method_update: { enabled: true },
+        invoice_history: { enabled: true },
+        customer_update: { enabled: true, allowed_updates: ['email', 'name', 'address', 'tax_id'] },
+        subscription_cancel: {
+          enabled: true, mode: 'at_period_end',
+          cancellation_reason: { enabled: true, options: ['too_expensive', 'missing_features', 'unused', 'switched_service', 'low_quality', 'other'] },
+        },
+        subscription_update: { enabled: false },
+      },
+    });
+    logger.info('created stripe portal configuration', { id: created.id });
+    return (portalConfigId = created.id);
+  } catch (err) {
+    // Fall back to the account's default configuration (if it has one).
+    logger.warn('stripe portal configuration unavailable', { errorMessage: err.message });
+    return null;
+  }
+}

@@ -5,7 +5,7 @@ import {
   applyPlanUpgrade, scheduleDowngrade, scheduleCancellation, markIntroOfferUsed, introOfferAvailable,
 } from '../services/stripeService.js';
 import {
-  planProductId, introCoupon, renewalTerms, invoiceSubscriptionId, subscriptionPeriodEndIso,
+  planProductId, portalConfigurationId, introCoupon, renewalTerms, invoiceSubscriptionId, subscriptionPeriodEndIso,
 } from '../services/stripePricing.js';
 import { handleTeamStripeEvent, currentMembership } from '../services/teamService.js';
 import { canUseDesignMode } from '../config/credits.js';
@@ -328,8 +328,10 @@ router.post('/portal', authMiddleware, async (req, res) => {
     const sub = getOrCreateSubscription(req.userId);
     if (!sub.stripe_customer_id) return res.status(400).json({ error: 'No active subscription found. Purchase a plan first to access the billing portal.' });
 
+    const configuration = await portalConfigurationId();
     const session = await stripe.billingPortal.sessions.create({
       customer: sub.stripe_customer_id,
+      ...(configuration && { configuration }),
       return_url: `${frontendUrl()}/dashboard`,
     });
 
