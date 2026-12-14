@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import LandingNova from '../components/nova/LandingNova';
@@ -180,13 +180,33 @@ export default function Homepage() {
     if (t && !t.closest('.lb')) openLightbox(t.dataset.full, t.closest('.rows,.track,.bento,.fan'));
   };
 
-  // Arriving from another page with a hash (/#pricing, e.g. the old /pricing
-  // URL): glide there once the page has laid out.
-  useEffect(() => {
+  // Arriving from another page with a hash (/#pricing from the dashboard's
+  // Upgrade, the old /pricing URL, Stripe's cancel_url): land on the section
+  // straight away instead of showing the hero and gliding down the whole page.
+  // Jump before first paint, then keep it pinned while images and the pinned
+  // sections above settle (their height changes would otherwise push the
+  // section away), until the visitor scrolls themselves. ?plans=business opens
+  // the Business tab.
+  // useLayoutEffect warns during SSR; the prerender never has a hash anyway.
+  const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+  useIsoLayoutEffect(() => {
     const id = window.location.hash.slice(1);
+    if (new URLSearchParams(window.location.search).get('plans') === 'business') setAudience('business');
     if (!id) return undefined;
-    const t = setTimeout(() => scrollToSection(id), 350);
-    return () => clearTimeout(t);
+    const el = document.getElementById(id);
+    if (!el) return undefined;
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    const jump = () => window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 72));
+    jump();
+    let userMoved = false;
+    const stop = () => { userMoved = true; };
+    const opts = { passive: true, once: true };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, stop, opts));
+    const timers = [0, 120, 400, 900, 1600].map((ms) => setTimeout(() => { if (!userMoved) jump(); }, ms));
+    return () => {
+      timers.forEach(clearTimeout);
+      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.removeEventListener(ev, stop, opts));
+    };
   }, []);
 
   /* ---------- motion: everything imperative lives here ---------- */

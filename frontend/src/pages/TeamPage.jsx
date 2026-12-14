@@ -199,7 +199,7 @@ export default function TeamPage() {
             <p className="text-sm max-w-md mx-auto" style={muted}>
               Business plans give every teammate their own login and monthly credits, with one invoice for everyone.
             </p>
-            <button onClick={() => navigate('/#pricing')} className="mt-2 px-5 py-2.5 rounded-xl text-sm font-bold" style={primaryBtn}>See Business plans</button>
+            <button onClick={() => navigate('/?plans=business#pricing')} className="mt-2 px-5 py-2.5 rounded-xl text-sm font-bold" style={primaryBtn}>See Business plans</button>
           </div>
         )}
 

@@ -1,8 +1,9 @@
-import { stripe, PLANS } from './stripeService.js';
+import { stripe, PLANS, SAAS_TAX_CODE } from './stripeService.js';
 import { logger } from './logger.js';
+import { getDb } from '../database.js';
 
 // ── Intro pricing on Stripe ──────────────────────────────────────────────────
-// Every Stripe Price holds the RENEWAL amount (Pro annual = $780/yr, Team
+// Every inline Stripe price is the RENEWAL amount (Pro annual = $780/yr, Team
 // monthly = $79/seat). The first month / first year is cheaper through a
 // one-time (`duration: 'once'`) amount-off coupon added at checkout. Stripe
 // Checkout then shows the discount and the amount of the next charge by itself,
@@ -53,34 +54,40 @@ export function renewalTerms(planKey, billing, seats = 1, { intro = true } = {})
   return `Your subscription renews automatically every ${annual ? 'year' : 'month'} at ${usd(renewalTotal)}${seatsNote(unitRenewal)} until you cancel. ${cancel}`;
 }
 
-// Refuse to sell through a Price whose amount isn't what the page advertises.
-// Without this, forgetting to swap an old env var (e.g. the old $624/yr Pro
-// annual Price) would stack the intro coupon on an already-discounted price.
-const priceCache = new Map(); // priceId -> { ok, at }
-const PRICE_CACHE_MS = 10 * 60 * 1000;
-
-export async function assertPriceMatches(priceId, planKey, billing) {
-  const cached = priceCache.get(priceId);
-  if (cached && Date.now() - cached.at < PRICE_CACHE_MS) {
-    if (cached.ok) return cached.price;
-    throw new Error('PRICE_MISMATCH');
+// One Stripe product per plan, created on first use with a fixed id
+// (hb_pro, hb_team, …), so nothing is set up in the dashboard, revenue reports
+// group by plan, and a subscription switched to another plan shows that plan's
+// name. Returns null if it can't be read or created (the caller then lets
+// Checkout create the product inline).
+const productCache = new Map();
+export async function planProductId(planKey) {
+  if (productCache.has(planKey)) return productCache.get(planKey);
+  const plan = PLANS[planKey];
+  if (!plan) return null;
+  const id = `hb_${planKey}`;
+  try {
+    let product;
+    try {
+      product = await stripe.products.retrieve(id);
+      if (product.active === false) product = await stripe.products.update(id, { active: true });
+    } catch (err) {
+      if (err?.code !== 'resource_missing' && err?.statusCode !== 404) throw err;
+      try {
+        product = await stripe.products.create({
+          id, name: `HyperBeing ${plan.name}`, tax_code: process.env.STRIPE_TAX_CODE || SAAS_TAX_CODE,
+          metadata: { planKey, ...(plan.perSeat && { per_seat: 'true' }) },
+        });
+      } catch (createErr) {
+        if (createErr?.code !== 'resource_already_exists') throw createErr;
+        product = await stripe.products.retrieve(id);
+      }
+    }
+    productCache.set(planKey, product.id);
+    return product.id;
+  } catch (err) {
+    logger.warn('stripe plan product unavailable, using inline product', { planKey, errorMessage: err.message });
+    return null;
   }
-  const price = await stripe.prices.retrieve(priceId);
-  const expected = renewalUnitAmountCents(planKey, billing);
-  const expectedInterval = billing === 'annual' ? 'year' : 'month';
-  const ok = price.active !== false
-    && price.unit_amount === expected
-    && price.recurring?.interval === expectedInterval
-    && (price.recurring?.interval_count ?? 1) === 1;
-  priceCache.set(priceId, { ok, at: Date.now(), price });
-  if (!ok) {
-    logger.error('stripe price does not match plan config', {
-      priceId, planKey, billing, expectedCents: expected, expectedInterval,
-      actualCents: price.unit_amount, actualInterval: price.recurring?.interval, active: price.active,
-    });
-    throw new Error('PRICE_MISMATCH');
-  }
-  return price;
 }
 
 // Find or create the one-time coupon for this intro discount.
@@ -116,4 +123,27 @@ export function invoiceSubscriptionId(invoice) {
 export function subscriptionPeriodEndIso(stripeSub) {
   const unix = stripeSub?.current_period_end ?? stripeSub?.items?.data?.[0]?.current_period_end;
   return unix ? new Date(unix * 1000).toISOString() : null;
+}
+
+// Stripe customer for a user. A stored id can belong to another Stripe account
+// or the other mode (test/live): Stripe then says "No such customer", so mint a
+// fresh one (same recovery as personal checkout in billing.js).
+export async function ensureStripeCustomer(userId, sub, user) {
+  let customerId = sub.stripe_customer_id;
+  if (customerId) {
+    try {
+      const existing = await stripe.customers.retrieve(customerId);
+      if (existing?.deleted) customerId = null;
+    } catch (err) {
+      if (err?.statusCode !== 404 && err?.code !== 'resource_missing') throw err;
+      logger.warn('replacing stale stripe customer id on checkout', { userId, customerId });
+      customerId = null;
+    }
+  }
+  if (!customerId) {
+    const customer = await stripe.customers.create({ email: user?.email || undefined, name: user?.name, metadata: { userId } });
+    customerId = customer.id;
+    getDb().prepare('UPDATE subscriptions SET stripe_customer_id = ? WHERE user_id = ?').run(customerId, userId);
+  }
+  return customerId;
 }

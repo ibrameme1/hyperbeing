@@ -85,6 +85,17 @@ describe('intro pricing', () => {
     }
   });
 
+  it('inline Stripe prices charge the renewal amount', async () => {
+    const { planPriceData } = await import('../services/stripeService.js');
+    expect(planPriceData('pro', true)).toMatchObject({ unit_amount: 78000, recurring: { interval: 'year' } });
+    expect(planPriceData('basic', true)).toBeNull(); // monthly only
+    expect(planPriceData('basic', false).unit_amount).toBe(2500);
+    expect(planPriceData('team', false, { productId: 'hb_team' })).toEqual({ currency: 'usd', unit_amount: 7900, recurring: { interval: 'month' }, product: 'hb_team' });
+    expect(planPriceData('scale', true).unit_amount).toBe(144000);
+    expect(planPriceData('ultra4', true).unit_amount).toBe(299 * 12 * 100);
+    expect(planPriceData('pro', false).product_data.tax_code).toBeTruthy();
+  });
+
   it('checkout text discloses first-period and renewal amounts', () => {
     expect(renewalTerms('pro', 'annual')).toMatch(/first year is \$624\..*every year at \$780/);
     expect(renewalTerms('team', 'monthly', 5)).toMatch(/first month is \$300 \(5 seats × \$60\).*every month at \$395 \(5 seats × \$79\)/);

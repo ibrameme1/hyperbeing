@@ -6,10 +6,10 @@ import { validate, isEnum, isEmail, isOptionalString, isIntBetween, isString } f
 import { getDb } from '../database.js';
 import { logger } from '../services/logger.js';
 import {
-  stripe, PLANS, getOrCreateSubscription, grantTeamSeat, revokeTeamSeat, introOfferAvailable, isAdmin,
+  stripe, PLANS, planPriceData, getOrCreateSubscription, grantTeamSeat, revokeTeamSeat, introOfferAvailable, isAdmin,
 } from '../services/stripeService.js';
 import {
-  assertPriceMatches, introCoupon, renewalTerms, subscriptionPeriodEndIso,
+  planProductId, ensureStripeCustomer, introCoupon, renewalTerms, subscriptionPeriodEndIso,
 } from '../services/stripePricing.js';
 import {
   seatsUsed, getTeam, currentMembership, minSeats, newInviteToken, hashToken, personalPaidSubscription,
@@ -160,12 +160,10 @@ router.post('/checkout', authMiddleware, billingLimiter,
     const seats = parseInt(req.body.seats, 10);
     const replacePersonal = req.body.replace_personal === true;
     const plan = PLANS[planKey];
-    const priceId = billing === 'annual' ? plan.annualPriceId : plan.priceId;
     const { minSeats: min, maxSeats: max } = BUSINESS_PLANS[planKey];
 
     if (seats < min) return res.status(400).json({ error: `${plan.name} starts at ${min} seats.` });
     if (seats > max) return res.status(400).json({ error: `For more than ${max} seats, contact sales and we'll set up an Enterprise plan.` });
-    if (!priceId) return res.status(400).json({ error: 'This plan isn\'t available for purchase yet. Please contact sales.' });
     if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments are not available right now. Please contact support.' });
     if (isAdmin(req.userId)) return res.status(400).json({ error: 'Admin accounts can\'t buy a team plan. Use a regular account.' });
 
@@ -182,20 +180,14 @@ router.post('/checkout', authMiddleware, billingLimiter,
     }
 
     try {
-      const price = await assertPriceMatches(priceId, planKey, billing);
-      const db = getDb();
+      const productId = await planProductId(planKey);
       const user = userById(req.userId);
-      let sub = getOrCreateSubscription(req.userId);
+      const sub = getOrCreateSubscription(req.userId);
 
-      let customerId = sub.stripe_customer_id;
-      if (!customerId) {
-        const customer = await stripe.customers.create({ email: user.email || undefined, name: user.name, metadata: { userId: req.userId } });
-        customerId = customer.id;
-        db.prepare('UPDATE subscriptions SET stripe_customer_id = ? WHERE user_id = ?').run(customerId, req.userId);
-      }
+      const customerId = await ensureStripeCustomer(req.userId, sub, user);
 
       const intro = introOfferAvailable(req.userId);
-      const coupon = intro ? await introCoupon(planKey, billing, seats, price.currency) : null;
+      const coupon = intro ? await introCoupon(planKey, billing, seats) : null;
       const metadata = {
         kind: 'team', userId: req.userId, plan: planKey, billing, seats: String(seats),
         teamName: (req.body.name || '').trim().slice(0, 80),
@@ -206,7 +198,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
       const session = await stripe.checkout.sessions.create({
         customer: customerId,
         mode: 'subscription',
-        line_items: [{ price: priceId, quantity: seats }],
+        line_items: [{ price_data: planPriceData(planKey, billing === 'annual', { productId }), quantity: seats }],
         ...(coupon && { discounts: [{ coupon: coupon.id }] }),
         success_url: `${frontendUrl()}/team?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${frontendUrl()}/pricing`,
@@ -218,10 +210,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
       capturePost(req.userId, 'team_checkout_started', { plan: planKey, billing, seats });
       res.json({ url: session.url });
     } catch (err) {
-      if (err.message === 'PRICE_MISMATCH') {
-        return res.status(503).json({ error: 'This plan is being updated. Please try again shortly or contact support.' });
-      }
-      logger.error('team checkout failed', { errorMessage: err.message, planKey, userId: req.userId });
+      logger.error('team checkout failed', { errorMessage: err.message, stripeCode: err?.code, planKey, userId: req.userId });
       res.status(400).json({ error: 'Could not start checkout. Please try again.' });
     }
   },

@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { authMiddleware } from '../middleware/auth.js';
 import {
-  stripe, PLANS, ULTRA_TIERS, PLAN_LADDER, getOrCreateSubscription, resetCreditsForPlan, grantCredits, isAdmin,
+  stripe, PLANS, ULTRA_TIERS, planPriceData, PLAN_LADDER, getOrCreateSubscription, resetCreditsForPlan, grantCredits, isAdmin,
   applyPlanUpgrade, scheduleDowngrade, scheduleCancellation, markIntroOfferUsed, introOfferAvailable,
 } from '../services/stripeService.js';
 import {
-  assertPriceMatches, introCoupon, renewalTerms, invoiceSubscriptionId, subscriptionPeriodEndIso,
+  planProductId, introCoupon, renewalTerms, invoiceSubscriptionId, subscriptionPeriodEndIso,
 } from '../services/stripePricing.js';
 import { handleTeamStripeEvent, currentMembership } from '../services/teamService.js';
 import { canUseDesignMode } from '../config/credits.js';
@@ -154,28 +154,23 @@ router.post('/checkout', authMiddleware, billingLimiter,
   if (currentMembership(req.userId)) {
     return res.status(409).json({ error: 'Your account has a team seat. Ask your team admin for changes, or leave the team before buying a personal plan.', code: 'ON_TEAM' });
   }
-  let priceId;
   let actualPlanKey = planKey;
   if (planKey === 'ultra') {
     const tier = ULTRA_TIERS[ultraTier];
     if (!tier) return res.status(400).json({ error: 'Invalid Ultra tier selected.' });
     actualPlanKey = tier.planKey;
-    priceId = isAnnual ? tier.annualPriceId : tier.priceId;
-  } else {
-    priceId = isAnnual ? PLANS[planKey]?.annualPriceId : PLANS[planKey]?.priceId;
   }
   const plan = PLANS[actualPlanKey];
-  if (!plan || !priceId) return res.status(400).json({ error: 'This plan isn\'t available for purchase. Please choose a different plan or contact support.' });
+  if (!plan || !plan.price) return res.status(400).json({ error: 'This plan isn\'t available for purchase. Please choose a different plan or contact support.' });
   if (!process.env.STRIPE_SECRET_KEY) return res.status(503).json({ error: 'Payments are not available right now. Please contact support.' });
 
   try {
-    // Refuse a Stripe Price that doesn't charge what the page shows (e.g. an
-    // old discounted annual Price left in the env with the intro coupon on top).
-    const price = await assertPriceMatches(priceId, actualPlanKey, isAnnual ? 'annual' : 'monthly');
     const billingKey = isAnnual ? 'annual' : 'monthly';
+    // The plan's own Stripe product (created once, fixed id); null = inline.
+    const productId = await planProductId(actualPlanKey);
     let sub = getOrCreateSubscription(req.userId);
     // First month / first year price, once per account.
-    const coupon = introOfferAvailable(req.userId) ? await introCoupon(actualPlanKey, billingKey, 1, price.currency) : null;
+    const coupon = introOfferAvailable(req.userId) ? await introCoupon(actualPlanKey, billingKey, 1) : null;
 
     // If user already has an active paid subscription, use Stripe to update it
     // instead of creating a new checkout session (prevents duplicate subscriptions)
@@ -197,6 +192,12 @@ router.post('/checkout', authMiddleware, billingLimiter,
       }
       if (stripeSub) {
       const currentItemId = stripeSub.items.data[0]?.id;
+      // Inline price on the new plan's product; updates can't create one, so
+      // fall back to the existing item's product if the plan product is missing.
+      const currentProduct = stripeSub.items.data[0]?.price?.product;
+      const priceData = planPriceData(actualPlanKey, isAnnual, {
+        productId: productId || (typeof currentProduct === 'string' ? currentProduct : currentProduct?.id),
+      });
 
       const isDowngrade = (PLAN_RANK[actualPlanKey] ?? 0) < (PLAN_RANK[sub.plan] ?? 0);
 
@@ -206,7 +207,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
       // applies the correct credit adjustment.)
       if (sub.pending_plan && actualPlanKey === sub.plan) {
         await stripe.subscriptions.update(sub.stripe_subscription_id, {
-          items: [{ id: currentItemId, price: priceId }],
+          items: [{ id: currentItemId, price_data: priceData }],
           proration_behavior: 'none',
           cancel_at_period_end: false,
           metadata: { userId: req.userId, planKey: actualPlanKey },
@@ -224,7 +225,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
         db.prepare('UPDATE subscriptions SET current_period_end = ? WHERE user_id = ?').run(periodEnd, req.userId);
         try {
           await stripe.subscriptions.update(sub.stripe_subscription_id, {
-            items: [{ id: currentItemId, price: priceId }],
+            items: [{ id: currentItemId, price_data: priceData }],
             proration_behavior: 'none',
             cancel_at_period_end: false,
             metadata: { userId: req.userId, planKey: actualPlanKey },
@@ -242,7 +243,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
         // not here — so the user only gets the upgrade once Stripe confirms payment.
         try {
           await stripe.subscriptions.update(sub.stripe_subscription_id, {
-            items: [{ id: currentItemId, price: priceId }],
+            items: [{ id: currentItemId, price_data: priceData }],
             proration_behavior: 'always_invoice',
             payment_behavior: 'error_if_incomplete',
             billing_cycle_anchor: 'now',
@@ -268,8 +269,24 @@ router.post('/checkout', authMiddleware, billingLimiter,
     const db = getDb();
     const user = db.prepare('SELECT id, name, email FROM users WHERE id = ?').get(req.userId);
 
-    // Get or create Stripe customer
+    // Get or create Stripe customer. A stored id can belong to a different
+    // Stripe account (we moved Syscon → Zairis) or to the other mode
+    // (test/live); Stripe then answers "No such customer" and checkout
+    // fails. Verify it and mint a fresh customer when it isn't ours.
     let customerId = sub.stripe_customer_id;
+    if (customerId) {
+      try {
+        const existing = await stripe.customers.retrieve(customerId);
+        if (existing?.deleted) customerId = null;
+      } catch (stripeErr) {
+        if (stripeErr?.statusCode === 404 || stripeErr?.code === 'resource_missing') {
+          logger.warn('replacing stale stripe customer id on checkout', { userId: req.userId, customerId });
+          customerId = null;
+        } else {
+          throw stripeErr;
+        }
+      }
+    }
     if (!customerId) {
       const customer = await stripe.customers.create({
         email: user.email || undefined,
@@ -283,7 +300,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [{ price_data: planPriceData(actualPlanKey, isAnnual, { productId }), quantity: 1 }],
       ...(coupon && { discounts: [{ coupon: coupon.id }] }),
       success_url: `${frontendUrl()}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${frontendUrl()}/pricing`,
@@ -297,10 +314,7 @@ router.post('/checkout', authMiddleware, billingLimiter,
 
     res.json({ url: session.url });
   } catch (err) {
-    if (err.message === 'PRICE_MISMATCH') {
-      return res.status(503).json({ error: 'This plan is being updated. Please try again shortly or contact support.' });
-    }
-    logger.error('stripe checkout failed', { errorMessage: err.message, stack: err.stack, planKey, userId: req.userId, requestId: req.requestId });
+    logger.error('stripe checkout failed', { errorMessage: err.message, stripeCode: err?.code, stripeType: err?.type, stack: err.stack, planKey, userId: req.userId, requestId: req.requestId });
     res.status(400).json({ error: 'Could not start checkout. Please try again.' });
   }
   },
@@ -321,6 +335,12 @@ router.post('/portal', authMiddleware, async (req, res) => {
 
     res.json({ url: session.url });
   } catch (err) {
+    // Customer from another Stripe account/mode (see checkout): forget it so
+    // the next checkout creates a fresh one.
+    if (err?.statusCode === 404 || err?.code === 'resource_missing') {
+      getDb().prepare('UPDATE subscriptions SET stripe_customer_id = NULL WHERE user_id = ?').run(req.userId);
+      return res.status(400).json({ error: 'No active subscription found. Purchase a plan first to access the billing portal.' });
+    }
     logger.error('stripe portal failed', { errorMessage: err.message, userId: req.userId });
     res.status(400).json({ error: 'Could not open billing portal. Please try again.' });
   }
