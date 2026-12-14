@@ -15,8 +15,8 @@ const HOME = {
   path: '/',
   // Lead with the phrase people search for; keep the brand line after it.
   title: 'AI Presentation Maker That Designs Every Slide | HyperBeing',
-  description: 'HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free.',
-  ogTitle: 'HyperBeing: AI presentations that make people go how?',
+  description: 'HyperBeing is an AI presentation maker that works like an AI employee: brief it with notes, files or your voice and get a beautiful deck designed for your brand. Editable PowerPoint export. Start free.',
+  ogTitle: 'HyperBeing: hire the AI that makes people ask how?',
 };
 
 export const PUBLIC_PAGES = [

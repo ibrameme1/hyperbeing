@@ -139,7 +139,7 @@ export const SALES_EMAIL = 'team@hyperbeing.co';
 export const FAQ = [
   {
     q: 'What does HyperBeing do?',
-    a: 'HyperBeing is an AI presentation maker that builds fully designed decks from a written brief. Nova, its AI art director, reads the entire brief, proposes a slide plan, then composes every slide from scratch: generated imagery plus real, editable text, charts and shapes, instead of filling in a template.',
+    a: 'HyperBeing is an AI presentation maker that works like a design hire you brief. Hand it your notes, files and the angle you want, or just talk. It reads everything, proposes a slide plan, then composes every slide from scratch: generated imagery plus real, editable text, charts and shapes, instead of filling in a template.',
   },
   {
     q: 'Can I talk instead of typing my brief?',
@@ -183,7 +183,7 @@ export const FAQ = [
   },
   {
     q: 'Do I need design experience?',
-    a: 'No. You write or paste the brief, Nova builds the deck.',
+    a: "No. That's what you're hiring it for. Write, paste or say the brief, and HyperBeing builds the deck.",
   },
   {
     q: 'Do you serve companies outside the United States?',
@@ -193,17 +193,17 @@ export const FAQ = [
 
 // What Nova says as the visitor scrolls. Keys match data-nova on sections.
 export const NOVA_LINES = {
-  hero: "Hi, I'm <b>Nova</b>. I turn messy briefs into decks people remember.",
-  marquee: 'Every frame here is a real slide I made. <b>Tap one</b> to see it big.',
-  wall: 'No clip art, no templates. I compose <b>every slide from scratch</b>.',
-  studio: 'Watch me work: brief, plan, slides, <b>export</b>.',
+  hero: "Hi, I'm <b>Nova</b>, your new hire. I turn messy briefs into <b>decks people remember</b>.",
+  marquee: 'My portfolio. Every frame is a real slide I made. <b>Tap one</b> to see it big.',
+  wall: 'I let the templates go. I design <b>every slide from scratch</b>.',
+  studio: 'My workday: you brief, I plan, I design, <b>you present</b>.',
   work: 'A whole campaign, told in pictures. <b>Keep scrolling</b>.',
   range: 'Board update or launch party? I change <b>register</b> to fit.',
   compare: '<b>Drag the line.</b> Same facts, very different slide.',
   numbers: 'Four hours a deck? <b>Not on my watch.</b>',
-  features: 'Text, charts and shapes stay <b>editable</b> after I am done.',
-  pricing: `Start free: <b>${FREE_CREDITS} credits</b> covers your first 3 slides, on me.`,
+  features: 'I take notes well. Everything stays <b>editable</b> after I am done.',
+  pricing: `Try me free: <b>${FREE_CREDITS} credits</b> covers your first 3 slides, on me.`,
   faq: 'Anything else? The answers are right here.',
-  ramble: 'No brief? <b>Just talk.</b> I can take a ramble.',
-  cta: "Ready? Let's make your <b>first deck</b> together.",
+  ramble: 'No brief? <b>Just talk.</b> I take rambles like a pro.',
+  cta: "Ready when you are. Give me my <b>first assignment</b>.",
 };

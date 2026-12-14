@@ -54,7 +54,7 @@ function headFor(page) {
 const written = [];
 for (const page of PUBLIC_PAGES) {
   const body = render(page.path);
-  if (page.path === '/' && !body.includes('Presentations that make people go')) throw new Error('prerender: landing page did not render');
+  if (page.path === '/' && !body.includes('Hire the AI that makes people ask')) throw new Error('prerender: landing page did not render');
   if (body.length < 2000) throw new Error(`prerender: ${page.path} rendered almost nothing`);
   const html = headFor(page).replace(marker, `<div id="root">${body}</div>`);
   const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;
