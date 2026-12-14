@@ -204,6 +204,10 @@ router.post('/checkout', authMiddleware, billingLimiter,
         cancel_url: `${frontendUrl()}/pricing`,
         metadata,
         subscription_data: { metadata: { kind: 'team', userId: req.userId, plan: planKey } },
+        // Stripe rejects custom_text on accounts where Managed Payments is on by default
+        // ("custom_text cannot be used with Managed Payments"), which broke every checkout.
+        // Opt out per request so the renewal disclosure keeps working.
+        managed_payments: { enabled: false },
         custom_text: { submit: { message: renewalTerms(planKey, billing, seats, { intro: !!coupon }) } },
         ...(process.env.STRIPE_TOS_CONSENT === 'true' && { consent_collection: { terms_of_service: 'required' } }),
       });

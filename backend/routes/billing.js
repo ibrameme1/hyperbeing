@@ -308,6 +308,10 @@ router.post('/checkout', authMiddleware, billingLimiter,
       subscription_data: { metadata: { userId: req.userId, planKey: actualPlanKey } },
       // Renewal price disclosed next to the Pay button (e.g. "first year $624,
       // then $780/year"). Not on the pricing page by design.
+      // Stripe rejects custom_text on accounts where Managed Payments is on by default
+      // ("custom_text cannot be used with Managed Payments"), which broke every checkout.
+      // Opt out per request so the renewal disclosure keeps working.
+      managed_payments: { enabled: false },
       custom_text: { submit: { message: renewalTerms(actualPlanKey, billingKey, 1, { intro: !!coupon }) } },
       ...(process.env.STRIPE_TOS_CONSENT === 'true' && { consent_collection: { terms_of_service: 'required' } }),
     });
