@@ -589,10 +589,10 @@ export default function Homepage() {
                 light field can stay bright at the edges without fighting the text. */}
             <div className="hero-copy">
               <span className="pill"><i />The AI employee for decks</span>
-              <h1>Hand off the deck. <em className="how">Keep the credit.</em></h1>
+              <h1>Think more. <em className="how">Design less.</em></h1>
               <p className="lede">
-                <span className="d-only">Brief it like a colleague: notes, numbers, old decks, half-formed ideas. HyperBeing reads it all, gets the whole picture and hands back a beautiful deck made for your brand. No templates. No hand-holding.</span>
-                <span className="m-only">Brief it like a teammate. Get back a deck that looks like your brand.</span>
+                <span className="d-only">Great ideas deserve better slides. Spend your time on the thinking. HyperBeing makes it look like a designer was in the room.</span>
+                <span className="m-only">Great ideas deserve better slides. Spend your time on the thinking. HyperBeing makes it look like a designer was in the room.</span>
               </p>
               <div className="ctas">
                 <Link className="btn btn-primary" to={startHref}>{user ? 'Open dashboard' : 'Hire it for free'} <span className="arr">→</span></Link>
