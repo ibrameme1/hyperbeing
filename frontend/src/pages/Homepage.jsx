@@ -447,20 +447,24 @@ export default function Homepage() {
   // Discounts get their own colour (Cantaloupe pill, Midnight text: 7.9:1) so
   // they don't blend into the blue UI. Savings are first-month / first-year
   // facts; renewal prices are shown at checkout, not here.
+  // Every price block has the same three rows so cards line up side by side:
+  // price · savings pills (both on one line, row kept even when empty) ·
+  // billing line.
   const priceBlock = (monthly, discount, monthlyOnly = false) => {
     const onAnnual = annual && !monthlyOnly && discount > 0;
     const yr1 = annualPrice(monthly, discount);
     return (
-      <div>
+      <div className="pblock">
         <div className="price">
           <b className="amt">${onAnnual ? yr1 : monthly}</b>
           {onAnnual && <s className="was">${monthly}</s>}
-          <span>/month</span>
-          {onAnnual && <span className="deal">Save {Math.round(discount * 100)}%</span>}
+          <span className="unit">/month</span>
+        </div>
+        <div className="deals">
+          {onAnnual && <><span className="deal">Save {Math.round(discount * 100)}%</span><span className="save-amt">Save ${fmt((monthly - yr1) * 12)}/yr</span></>}
         </div>
         <div className="billed">
           {monthlyOnly ? 'Billed monthly · monthly plan only' : onAnnual ? `Billed $${fmt(yr1 * 12)}/year` : 'Billed monthly'}
-          {onAnnual && <span className="save-amt">Save ${fmt((monthly - yr1) * 12)}/yr</span>}
         </div>
       </div>
     );
@@ -473,16 +477,18 @@ export default function Homepage() {
     const pct = Math.round((1 - price / p.list) * 100);
     const months = annual ? 12 : 1;
     return (
-      <div>
+      <div className="pblock">
         <div className="price">
           <b className="amt">${price}</b>
           <s className="was">${p.list}</s>
-          <span>/seat/month</span>
+          <span className="unit">/seat/month</span>
+        </div>
+        <div className="deals">
           <span className="deal">Save {pct}%</span>
+          <span className="save-amt">Save ${fmt((p.list - price) * n * months)}{annual ? '/yr' : ''}</span>
         </div>
         <div className="billed">
           {annual ? `Billed $${fmt(price * n * 12)}/year for ${n} seats` : `$${fmt(price * n)} for ${n} seats, billed monthly`}
-          <span className="save-amt">Save ${fmt((p.list - price) * n * months)}{annual ? '/yr' : ''}</span>
         </div>
       </div>
     );
@@ -930,8 +936,9 @@ export default function Homepage() {
                 ))}
                 <div className="plan-c ent-c" data-plan="enterprise">
                   <div><h3>Enterprise</h3><p className="for">For organizations with custom needs</p></div>
-                  <div>
+                  <div className="pblock">
                     <div className="price"><b className="amt">Custom</b></div>
+                    <div className="deals" />
                     <div className="billed">Tailored to you</div>
                   </div>
                   <ul>{ENTERPRISE_FEATURES.map((f) => <li key={f}>{f}</li>)}</ul>

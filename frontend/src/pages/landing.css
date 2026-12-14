@@ -664,5 +664,11 @@
 @media (prefers-reduced-motion:reduce){
   .lp .rb-out img,.lp .rb-file,.lp .rb-text .w{transition:none}
 }
-.lp .billed .save-amt{vertical-align:middle;margin-top:-3px}
-.lp .billed:has(.save-amt){line-height:1.8;margin-top:4px}
+/* Price block: three fixed rows (price, savings pills, billing line) so every
+   card's seat picker, credits and features start at the same height. */
+.lp .pblock{display:grid;gap:10px}
+.lp .pblock .price{flex-wrap:nowrap;white-space:nowrap;height:64px;align-items:baseline;align-content:flex-end}
+@media (max-width:700px){.lp .pblock .price{height:56px}}
+.lp .pblock .deals{display:flex;align-items:center;gap:8px;min-height:24px;flex-wrap:wrap}
+.lp .pblock .deals .save-amt{margin-left:0}
+.lp .pblock .billed{margin-top:0}
