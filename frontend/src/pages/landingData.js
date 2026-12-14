@@ -121,13 +121,13 @@ export const ULTRA_FEATURES = ['Everything in Pro', 'Fastest generation', 'Unlim
 export const BUSINESS_PLANS = [
   {
     key: 'team', name: 'Team', for: 'For small teams',
-    list: 79, monthly: 60, annual: 45, credits: 3000, minSeats: 2, defaultSeats: 5,
+    list: 119, monthly: 90, annual: 68, credits: 4500, minSeats: 2, defaultSeats: 5,
     features: ['Everything in Pro', 'Every teammate gets their own login', 'Invite and remove people anytime', 'Add or remove seats yourself', 'One invoice for the whole team', 'Priority support'],
   },
   {
     key: 'scale', name: 'Scale', for: 'For high-volume teams', popular: true,
-    list: 215, monthly: 120, annual: 80, credits: 6000, minSeats: 5, defaultSeats: 5,
-    features: ['Everything in Team', 'Twice the credits per seat', 'Custom brand kits', 'Dedicated support'],
+    list: 430, monthly: 240, annual: 160, credits: 12000, minSeats: 5, defaultSeats: 5,
+    features: ['Everything in Team', 'Our highest credits per seat', 'Custom brand kits', 'Dedicated support'],
   },
 ];
 

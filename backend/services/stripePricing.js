@@ -4,7 +4,7 @@ import { getDb } from '../database.js';
 
 // ── Intro pricing on Stripe ──────────────────────────────────────────────────
 // Every inline Stripe price is the RENEWAL amount (Pro annual = $780/yr, Team
-// monthly = $79/seat). The first month / first year is cheaper through a
+// monthly = $119/seat). The first month / first year is cheaper through a
 // one-time (`duration: 'once'`) amount-off coupon added at checkout. Stripe
 // Checkout then shows the discount and the amount of the next charge by itself,
 // and the second invoice is the full price with no code to run.

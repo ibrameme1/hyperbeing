@@ -2,7 +2,7 @@
 title: "Terms of Service | HyperBeing"
 description: "The terms that govern your use of HyperBeing, the AI presentation maker: accounts, credits, subscriptions, acceptable use and content ownership."
 url: "https://www.hyperbeing.co/terms"
-last_updated: 2026-12-07
+last_updated: 2026-12-14
 ---
 
 Legal
@@ -33,7 +33,7 @@ Paid plans are billed on a recurring monthly or annual basis via Stripe and rene
 
 ## 5a. Introductory Prices and Renewals
 
-Some plans are offered at an introductory price for the first billing period only. On annual billing, the discounted annual price covers your first year; the subscription then renews each year at the full annual price shown at checkout (for example, Pro renews at $780 per year, the equivalent of $65 per month). On monthly business plans, the first month is charged at the introductory per-seat price and later months at the full per-seat price. Business annual plans renew at $60 per seat per month (Team) or $120 per seat per month (Scale), billed yearly. The exact first-period and renewal amounts are shown on the checkout page before you pay and in your confirmation email. Introductory prices apply once per account.
+Some plans are offered at an introductory price for the first billing period only. On annual billing, the discounted annual price covers your first year; the subscription then renews each year at the full annual price shown at checkout (for example, Pro renews at $780 per year, the equivalent of $65 per month). On monthly business plans, the first month is charged at the introductory per-seat price and later months at the full per-seat price. Business annual plans renew at $90 per seat per month (Team) or $240 per seat per month (Scale), billed yearly. The exact first-period and renewal amounts are shown on the checkout page before you pay and in your confirmation email. Introductory prices apply once per account.
 
 ## 5b. Business Plans and Seats
 

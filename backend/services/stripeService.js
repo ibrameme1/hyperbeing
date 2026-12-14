@@ -45,10 +45,11 @@ export const PLANS = {
   ultra2: { name: 'Ultra 2', price: 209, firstMonthPrice: 209, annualPrice: 157, annualRenewalMonthly: 209, credits: PLAN_CREDITS.ultra2, tokenLimit: 140_000_000 },
   ultra3: { name: 'Ultra 3', price: 269, firstMonthPrice: 269, annualPrice: 194, annualRenewalMonthly: 269, credits: PLAN_CREDITS.ultra3, tokenLimit: 180_000_000 },
   ultra4: { name: 'Ultra 4', price: 299, firstMonthPrice: 299, annualPrice: 209, annualRenewalMonthly: 299, credits: PLAN_CREDITS.ultra4, tokenLimit: 200_000_000 },
-  // Business plans, per seat. Monthly: $60 first month, then $79 / $215.
-  // Annual: $45 / $80 a month for the first year, then $60 / $120 a month.
-  team:   { name: 'Team',   price: 79,  firstMonthPrice: 60,  annualPrice: 45,   annualRenewalMonthly: 60,  credits: PLAN_CREDITS.team,   tokenLimit: 20_000_000, perSeat: true },
-  scale:  { name: 'Scale',  price: 215, firstMonthPrice: 120, annualPrice: 80,   annualRenewalMonthly: 120, credits: PLAN_CREDITS.scale,  tokenLimit: 40_000_000, perSeat: true },
+  // Business plans, per seat. Monthly: $90 / $240 first month, then $119 / $430.
+  // Annual: $68 / $160 a month for the first year, then $90 / $240 a month.
+  // Token budgets scale with the credits (≈ Pro / Ultra 2 per credit).
+  team:   { name: 'Team',   price: 119, firstMonthPrice: 90,  annualPrice: 68,   annualRenewalMonthly: 90,  credits: PLAN_CREDITS.team,   tokenLimit: 30_000_000, perSeat: true },
+  scale:  { name: 'Scale',  price: 430, firstMonthPrice: 240, annualPrice: 160,  annualRenewalMonthly: 240, credits: PLAN_CREDITS.scale,  tokenLimit: 150_000_000, perSeat: true },
 };
 
 // Legacy alias — old subscription rows may still have plan === 'ultra'

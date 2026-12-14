@@ -58,10 +58,10 @@ export const PLAN_CREDITS = {
   // Business plans: credits PER SEAT. Every member of a team has their own
   // balance (one seat = one person = one allocation), never a shared pool.
   // Margin check at the cheapest revenue per credit (first annual year):
-  // Team $45 / 3,000 = $0.0150, Scale $80 / 6,000 = $0.0133, both above the
+  // Team $68 / 4,500 = $0.0151, Scale $160 / 12,000 = $0.0133, both above the
   // $0.0131 floor the video prices below are sized against.
-  team:   3000,
-  scale:  6000,
+  team:   4500,
+  scale:  12000,
 };
 
 // Business (per-seat) plans. Seat minimums are enforced by the checkout route,

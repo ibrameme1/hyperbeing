@@ -65,21 +65,21 @@ describe('intro pricing', () => {
     expect(renewalUnitAmountCents('basic', 'annual')).toBeNull(); // monthly only
     expect(renewalUnitAmountCents('pro', 'annual')).toBe(78000);
     expect(renewalUnitAmountCents('ultra4', 'annual')).toBe(299 * 12 * 100);
-    expect(renewalUnitAmountCents('team', 'monthly')).toBe(7900);
-    expect(renewalUnitAmountCents('team', 'annual')).toBe(72000);
-    expect(renewalUnitAmountCents('scale', 'monthly')).toBe(21500);
-    expect(renewalUnitAmountCents('scale', 'annual')).toBe(144000);
+    expect(renewalUnitAmountCents('team', 'monthly')).toBe(11900);
+    expect(renewalUnitAmountCents('team', 'annual')).toBe(108000);
+    expect(renewalUnitAmountCents('scale', 'monthly')).toBe(43000);
+    expect(renewalUnitAmountCents('scale', 'annual')).toBe(288000);
   });
 
   it('the one-time discount lands the first invoice on the advertised price', () => {
     expect(introDiscountCents('pro', 'monthly')).toBe(0);
     expect(78000 - introDiscountCents('pro', 'annual')).toBe(52 * 12 * 100);
     expect(introDiscountCents('basic', 'monthly')).toBe(0);
-    // Team: $60 first month, $45/mo first year; Scale: $120, $80/mo.
-    expect(7900 * 5 - introDiscountCents('team', 'monthly', 5)).toBe(60 * 5 * 100);
-    expect(72000 * 5 - introDiscountCents('team', 'annual', 5)).toBe(45 * 12 * 5 * 100);
-    expect(21500 * 7 - introDiscountCents('scale', 'monthly', 7)).toBe(120 * 7 * 100);
-    expect(144000 * 7 - introDiscountCents('scale', 'annual', 7)).toBe(80 * 12 * 7 * 100);
+    // Team: $90 first month, $68/mo first year; Scale: $240, $160/mo.
+    expect(11900 * 5 - introDiscountCents('team', 'monthly', 5)).toBe(90 * 5 * 100);
+    expect(108000 * 5 - introDiscountCents('team', 'annual', 5)).toBe(68 * 12 * 5 * 100);
+    expect(43000 * 7 - introDiscountCents('scale', 'monthly', 7)).toBe(240 * 7 * 100);
+    expect(288000 * 7 - introDiscountCents('scale', 'annual', 7)).toBe(160 * 12 * 7 * 100);
     for (const k of ['ultra1', 'ultra2', 'ultra3', 'ultra4']) {
       expect(renewalUnitAmountCents(k, 'annual') - introDiscountCents(k, 'annual')).toBe(PLANS[k].annualPrice * 12 * 100);
     }
@@ -90,16 +90,16 @@ describe('intro pricing', () => {
     expect(planPriceData('pro', true)).toMatchObject({ unit_amount: 78000, recurring: { interval: 'year' } });
     expect(planPriceData('basic', true)).toBeNull(); // monthly only
     expect(planPriceData('basic', false).unit_amount).toBe(2500);
-    expect(planPriceData('team', false, { productId: 'hb_team' })).toEqual({ currency: 'usd', unit_amount: 7900, recurring: { interval: 'month' }, product: 'hb_team' });
-    expect(planPriceData('scale', true).unit_amount).toBe(144000);
+    expect(planPriceData('team', false, { productId: 'hb_team' })).toEqual({ currency: 'usd', unit_amount: 11900, recurring: { interval: 'month' }, product: 'hb_team' });
+    expect(planPriceData('scale', true).unit_amount).toBe(288000);
     expect(planPriceData('ultra4', true).unit_amount).toBe(299 * 12 * 100);
     expect(planPriceData('pro', false).product_data.tax_code).toBeTruthy();
   });
 
   it('checkout text discloses first-period and renewal amounts', () => {
     expect(renewalTerms('pro', 'annual')).toMatch(/first year is \$624\..*every year at \$780/);
-    expect(renewalTerms('team', 'monthly', 5)).toMatch(/first month is \$300 \(5 seats × \$60\).*every month at \$395 \(5 seats × \$79\)/);
-    expect(renewalTerms('scale', 'annual', 5)).toMatch(/first year is \$4,800 .*every year at \$7,200 \(5 seats × \$1,440\)/);
+    expect(renewalTerms('team', 'monthly', 5)).toMatch(/first month is \$450 \(5 seats × \$90\).*every month at \$595 \(5 seats × \$119\)/);
+    expect(renewalTerms('scale', 'annual', 5)).toMatch(/first year is \$9,600 .*every year at \$14,400 \(5 seats × \$2,880\)/);
     expect(renewalTerms('pro', 'annual', 1, { intro: false })).toMatch(/^Your subscription renews automatically every year at \$780/);
     for (const k of Object.keys(PLANS).filter((p) => p !== 'free')) {
       expect(renewalTerms(k, 'monthly', BUSINESS_PLANS[k]?.minSeats || 1).length).toBeLessThanOrEqual(1200);

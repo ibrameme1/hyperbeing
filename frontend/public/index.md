@@ -2,7 +2,7 @@
 title: "AI Presentation Maker That Designs Every Slide | HyperBeing"
 description: "HyperBeing is an AI presentation maker. Type, paste or just say your brief and get a deck designed for your industry and brand. Editable PowerPoint export. Start free."
 url: "https://www.hyperbeing.co/"
-last_updated: 2026-12-07
+last_updated: 2026-12-14
 ---
 
 AI presentation maker

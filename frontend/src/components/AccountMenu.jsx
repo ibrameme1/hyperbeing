@@ -16,7 +16,7 @@ export default function AccountMenu({ user, credits, currentPlan, isAdmin, onLog
   }, []);
 
   const initials = (user?.name || 'U').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  const PLAN_MAX = { free: 54, basic: 1200, pro: 3200, ultra: 8000, ultra1: 8000, ultra2: 11200, ultra3: 14400, ultra4: 16000, team: 3000, scale: 6000 };
+  const PLAN_MAX = { free: 54, basic: 1200, pro: 3200, ultra: 8000, ultra1: 8000, ultra2: 11200, ultra3: 14400, ultra4: 16000, team: 4500, scale: 12000 };
   const onTeam = currentPlan === 'team' || currentPlan === 'scale';
   const planMax = PLAN_MAX[currentPlan] ?? 54;
   const pct = isAdmin ? 100 : planMax > 0 ? Math.min(100, Math.round((credits / planMax) * 100)) : 0;
