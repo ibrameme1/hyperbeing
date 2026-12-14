@@ -159,11 +159,11 @@ export const FAQ = [
   },
   {
     q: 'How much does HyperBeing cost?',
-    a: 'Personal plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing on Pro and Ultra lowers the cost, from $52/month for Pro to $209/month for Ultra 4. Teams pay per seat on the Team and Scale plans. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.',
+    a: 'Personal plans range from $25/month (Basic) to $299/month (Ultra 4) on monthly billing. Annual billing on Pro and Ultra lowers the cost, from $52/month for Pro to $209/month for Ultra 4. Teams pay per seat: Team from $68 and Scale from $160 per seat per month on annual billing. New accounts get 54 free credits, enough for a first 3-slide deck, with no card required.',
   },
   {
     q: 'Do you have plans for teams?',
-    a: "Yes. Team is for small teams (from 2 seats) and Scale for high-volume teams (from 5 seats). Every seat is one person with their own login, their own decks and their own monthly credits. The admin invites people by email, removes them, and adds or drops seats from the team page, all on one invoice. For SSO, invoicing or custom volumes, ask about Enterprise.",
+    a: "Yes. Team is for small teams: $68 per seat per month on annual billing or $90 on monthly, with 4,500 credits per seat and a minimum of 2 seats. Scale is for high-volume teams: $160 per seat per month annually or $240 monthly, with 12,000 credits per seat and a minimum of 5 seats. Every seat is one person with their own login, their own decks and their own monthly credits. The admin invites people by email, removes them, and adds or drops seats from the team page, all on one invoice. For SSO, invoicing or custom volumes, ask about Enterprise.",
   },
   {
     q: 'How long does a deck take?',
