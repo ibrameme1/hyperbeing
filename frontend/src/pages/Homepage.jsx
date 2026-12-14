@@ -130,7 +130,7 @@ export default function Homepage() {
   const checkout = usePlanCheckout();
 
   const startHref = user ? '/dashboard' : '/login?mode=signup';
-  const startLabel = user ? 'Open dashboard' : 'Start free';
+  const startLabel = user ? 'Open dashboard' : 'Hire it free';
 
   useSeo('/');
 
@@ -588,7 +588,7 @@ export default function Homepage() {
             {/* The copy sits on its own soft shadow (.hero-copy::before) so the
                 light field can stay bright at the edges without fighting the text. */}
             <div className="hero-copy">
-              <span className="pill"><i />The AI employee for decks</span>
+              <span className="pill"><i />Your AI employee for decks</span>
               <h1>Think more. <em className="how">Design less.</em></h1>
               <p className="lede">
                 <span className="d-only">Great ideas deserve better slides. Spend your time on the thinking. HyperBeing makes it look like a designer was in the room.</span>
@@ -667,7 +667,7 @@ export default function Homepage() {
               <ol className="rb-steps">
                 <li><b>01</b><span><strong>Open the mic.</strong> Words stream in as you speak.</span></li>
                 <li><b>02</b><span><strong>Drop your files.</strong> Old decks, PDFs, spreadsheets, logos.</span></li>
-                <li><b>03</b><span><strong>Consider it handled.</strong> A designed deck, built from your ramble.</span></li>
+                <li><b>03</b><span><strong>Done.</strong> A designed deck, built from your ramble.</span></li>
               </ol>
               <p className="rb-priv">Speech is turned into text on your own device with open-source Whisper. Your audio never leaves it.</p>
             </div>
@@ -960,7 +960,7 @@ export default function Homepage() {
           <div className="wrap faq">
             <div className="rv" style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
               <span className="eyebrow">FAQ</span>
-              <h2 id="faq-h" style={{ fontSize: 'clamp(32px,4.4vw,60px)' }}>Questions, <em>answered.</em></h2>
+              <h2 id="faq-h" style={{ fontSize: 'clamp(32px,4.4vw,60px)' }}>Before you hire, <em>ask away.</em></h2>
             </div>
             <div className="rv">
               {FAQ.map(({ q, a }) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
@@ -982,8 +982,8 @@ export default function Homepage() {
           <canvas className="beams" aria-hidden="true" />
           <div className="wrap">
             <span className="eyebrow">Available for hire</span>
-            <h2 id="cta-h" style={{ marginTop: 22 }}>Stop making decks.<br /><em>Start delegating them.</em></h2>
-            <p>Hand your next deck to an AI that gets the whole picture. No design skills, no templates, no all-nighters. Just your ideas, made impossible to ignore.</p>
+            <h2 id="cta-h" style={{ marginTop: 22 }}>Your next deck?<br /><em>Consider it done.</em></h2>
+            <p>Hand it to the AI employee that gets the whole picture and gets the deck done. No design skills, no templates, no all-nighters. Just your ideas, made impossible to ignore.</p>
             <div className="ctas">
               <Link className="btn btn-primary" to={startHref}>{user ? 'Open dashboard' : 'Hire HyperBeing free'} <span className="arr">→</span></Link>
               <a className="btn btn-ghost" href="#pricing">Compare plans</a>
@@ -994,7 +994,7 @@ export default function Homepage() {
 
       <footer>
         <div className="wrap">
-          <div><a href="#top" className="logo"><b>HB</b>HyperBeing</a><p style={{ margin: '14px 0 0', maxWidth: '32ch' }}>The AI employee that builds your decks, beautifully.</p></div>
+          <div><a href="#top" className="logo"><b>HB</b>HyperBeing</a><p style={{ margin: '14px 0 0', maxWidth: '32ch' }}>The AI employee that gets your decks done.</p></div>
           <div><h4>Product</h4><ul><li><a href="#studio">How it works</a></li><li><a href="#work">Examples</a></li><li><a href="#pricing">Pricing</a></li></ul></div>
           <div><h4>Use cases</h4><ul><li><Link to="/services/marketing-decks">Marketing decks</Link></li><li><Link to="/services/consulting-decks">Consulting decks</Link></li></ul></div>
           <div><h4>Legal</h4><ul><li><Link to="/privacy">Privacy</Link></li><li><Link to="/terms">Terms</Link></li></ul></div>
