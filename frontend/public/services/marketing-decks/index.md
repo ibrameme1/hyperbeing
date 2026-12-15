@@ -2,7 +2,7 @@
 title: "AI Marketing Deck Maker | HyperBeing"
 description: "AI-generated marketing decks for campaign pitches, brand reviews, and quarterly reports. Built from your brief in 5-10 minutes."
 url: "https://www.hyperbeing.co/services/marketing-decks"
-last_updated: 2026-11-29
+last_updated: 2026-12-15
 ---
 
 Use case

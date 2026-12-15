@@ -2,7 +2,7 @@
 title: "Privacy Policy | HyperBeing"
 description: "How HyperBeing collects, uses and protects your data, including briefs, uploaded files and generated slides. Voice input is transcribed on your device."
 url: "https://www.hyperbeing.co/privacy"
-last_updated: 2026-11-29
+last_updated: 2026-12-15
 ---
 
 Legal

@@ -2,7 +2,7 @@
 title: "AI Consulting Deck Maker | HyperBeing"
 description: "AI-generated consulting decks for client engagements, strategy reviews, and pitch documents. Handles long, detailed briefs without losing the narrative."
 url: "https://www.hyperbeing.co/services/consulting-decks"
-last_updated: 2026-11-29
+last_updated: 2026-12-15
 ---
 
 Use case

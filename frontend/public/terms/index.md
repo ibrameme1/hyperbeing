@@ -2,7 +2,7 @@
 title: "Terms of Service | HyperBeing"
 description: "The terms that govern your use of HyperBeing, the AI presentation maker: accounts, credits, subscriptions, acceptable use and content ownership."
 url: "https://www.hyperbeing.co/terms"
-last_updated: 2026-12-14
+last_updated: 2026-12-15
 ---
 
 Legal
